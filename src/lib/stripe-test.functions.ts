@@ -2,7 +2,9 @@
  * Admin-only Stripe webhook simulator + reprocessor.
  */
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 
 export type SimulateInput = {
   organization_id: string;
@@ -10,7 +12,7 @@ export type SimulateInput = {
   contract_ends_at?: string | null;
 };
 
-async function assertOrgAdmin(supabase: any, userId: string, orgId: string) {
+async function assertOrgAdmin(supabase: SupabaseClient<Database>, userId: string, orgId: string) {
   const { data: role } = await supabase
     .from("user_roles")
     .select("role")

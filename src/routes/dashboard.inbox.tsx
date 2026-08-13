@@ -43,6 +43,16 @@ type ReviewRow = {
 
 type Platform = "google" | "yelp" | "facebook" | "manual" | "other";
 
+// Client-side shape for bulk JSON import; the server re-validates with zod.
+type BulkReviewInput = {
+  author_name?: string | null;
+  rating?: number | null;
+  body: string;
+  platform?: Platform;
+  posted_at?: string | null;
+  source_url?: string | null;
+};
+
 function InboxPage() {
   const ingest = useServerFn(ingestReviews);
   const [locations, setLocations] = useState<Location[]>([]);
@@ -96,7 +106,7 @@ function InboxPage() {
       .order("posted_at", { ascending: false })
       .limit(50);
     setReviews(
-      (data ?? []).map((r: any) => ({
+      (data ?? []).map((r) => ({
         ...r,
         violations: r.policy_violations ?? [],
       })),
@@ -194,7 +204,7 @@ function InboxPage() {
     setSubmitting(true);
     try {
       const result = await ingest({
-        data: { location_id: locationId, reviews: parsed as any },
+        data: { location_id: locationId, reviews: parsed as BulkReviewInput[] },
       });
       toast.success(
         `Imported ${result.inserted} · flagged ${result.flagged}${result.errors.length ? ` · ${result.errors.length} errors` : ""}`,

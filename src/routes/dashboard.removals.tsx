@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -146,11 +147,11 @@ function RemovalsPage() {
         .order("created_at", { ascending: false }),
     ]);
     const removalsByViolation = new Map<string, Removal>();
-    (rs ?? []).forEach((r: any) => {
+    (rs ?? []).forEach((r) => {
       if (r.violation_id) removalsByViolation.set(r.violation_id, r as Removal);
     });
     setViolations(
-      ((vs ?? []) as any[]).map((v) => ({
+      (vs ?? []).map((v) => ({
         ...v,
         removal: removalsByViolation.get(v.id) ?? null,
       })) as Violation[],
@@ -532,8 +533,8 @@ function EditorDialog({
         review_id: v.review_id,
         organization_id: v.organization_id,
         violation_id: v.id,
-        platform: v.platform as any,
-        status: "draft" as any,
+        platform: v.platform as Database["public"]["Enums"]["review_platform"],
+        status: "draft",
         appeal_body: body,
         submission_url: submissionUrl || null,
         submitted_by: userData.user?.id ?? null,
