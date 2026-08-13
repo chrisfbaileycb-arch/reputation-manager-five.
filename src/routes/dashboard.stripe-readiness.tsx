@@ -8,13 +8,27 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CheckCircle2, Circle, AlertCircle, Loader2, CreditCard, ShieldCheck, FileCheck2, Beaker } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  CheckCircle2,
+  Circle,
+  AlertCircle,
+  Loader2,
+  CreditCard,
+  ShieldCheck,
+  FileCheck2,
+  Beaker,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { simulateSubscriptionEvent, reprocessWebhookEvent } from "@/lib/stripe-test.functions";
 import { RefreshCw } from "lucide-react";
-
 
 export const Route = createFileRoute("/dashboard/stripe-readiness")({
   head: () => ({
@@ -56,7 +70,11 @@ const DEFAULT_CHECKLIST: ChecklistItem[] = [
   { key: "wy_approved", label: "Wyoming Secretary of State approval received", done: false },
   { key: "ein_applied", label: "IRS EIN application submitted (SS-4)", done: false },
   { key: "ein_issued", label: "EIN issued by IRS", done: false },
-  { key: "operating_agreement", label: "Operating Agreement signed (Signal F Holdings LLC)", done: false },
+  {
+    key: "operating_agreement",
+    label: "Operating Agreement signed (Signal F Holdings LLC)",
+    done: false,
+  },
   { key: "registered_agent", label: "Wyoming registered agent confirmed", done: false },
   { key: "bank_account", label: "Business bank account opened in LLC name", done: false },
   { key: "dba_filed", label: 'DBA "Expo Proxy Reputation" filed (if used)', done: false },
@@ -162,14 +180,17 @@ function StripeReadinessPage() {
   const checklistTotal = state.llc_checklist.length;
   const allChecklistDone = checklistDone === checklistTotal;
   const goLiveBlocked =
-    !allChecklistDone || state.eligibility_status === "not_run" || state.eligibility_status === "ineligible";
+    !allChecklistDone ||
+    state.eligibility_status === "not_run" ||
+    state.eligibility_status === "ineligible";
 
   return (
     <div className="p-8 max-w-5xl space-y-6">
       <div>
         <h1 className="font-display text-3xl font-semibold">Stripe Readiness</h1>
         <p className="text-muted-foreground mt-1">
-          Internal admin view. Track everything that must be true before we enable Stripe payments on this org.
+          Internal admin view. Track everything that must be true before we enable Stripe payments
+          on this org.
         </p>
       </div>
 
@@ -178,7 +199,10 @@ function StripeReadinessPage() {
         <StatusCard
           icon={ShieldCheck}
           label="Eligibility"
-          value={ELIGIBILITY_OPTIONS.find((o) => o.value === state.eligibility_status)?.label ?? state.eligibility_status}
+          value={
+            ELIGIBILITY_OPTIONS.find((o) => o.value === state.eligibility_status)?.label ??
+            state.eligibility_status
+          }
           tone={
             state.eligibility_status === "eligible"
               ? "good"
@@ -186,21 +210,33 @@ function StripeReadinessPage() {
                 ? "bad"
                 : "neutral"
           }
-          sub={state.eligibility_checked_at ? `Checked ${new Date(state.eligibility_checked_at).toLocaleString()}` : "Never run"}
+          sub={
+            state.eligibility_checked_at
+              ? `Checked ${new Date(state.eligibility_checked_at).toLocaleString()}`
+              : "Never run"
+          }
         />
         <StatusCard
           icon={CreditCard}
           label="Payments enabled"
           value={state.payments_enabled ? "Live" : "Not enabled"}
           tone={state.payments_enabled ? "good" : "neutral"}
-          sub={state.payments_enabled_at ? new Date(state.payments_enabled_at).toLocaleString() : "Awaiting LLC + EIN"}
+          sub={
+            state.payments_enabled_at
+              ? new Date(state.payments_enabled_at).toLocaleString()
+              : "Awaiting LLC + EIN"
+          }
         />
         <StatusCard
           icon={FileCheck2}
           label="Webhook enforcement"
           value={state.webhook_enforcement_active ? "Active" : "Inactive"}
           tone={state.webhook_enforcement_active ? "good" : "neutral"}
-          sub={state.webhook_last_event_at ? `Last event ${new Date(state.webhook_last_event_at).toLocaleString()}` : "No events yet"}
+          sub={
+            state.webhook_last_event_at
+              ? `Last event ${new Date(state.webhook_last_event_at).toLocaleString()}`
+              : "No events yet"
+          }
         />
       </div>
 
@@ -231,7 +267,9 @@ function StripeReadinessPage() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>LLC prerequisite checklist</CardTitle>
-              <CardDescription>Signal F Holdings LLC — Wyoming. Everything Stripe will ask for during onboarding.</CardDescription>
+              <CardDescription>
+                Signal F Holdings LLC — Wyoming. Everything Stripe will ask for during onboarding.
+              </CardDescription>
             </div>
             <Badge variant={allChecklistDone ? "default" : "secondary"}>
               {checklistDone} / {checklistTotal}
@@ -244,8 +282,14 @@ function StripeReadinessPage() {
               key={item.key}
               className="flex items-center gap-3 rounded-md border border-border/40 px-3 py-2 cursor-pointer hover:bg-accent/30"
             >
-              <Checkbox checked={item.done} onCheckedChange={() => toggleChecklist(item.key)} disabled={saving} />
-              <span className={item.done ? "text-muted-foreground line-through" : ""}>{item.label}</span>
+              <Checkbox
+                checked={item.done}
+                onCheckedChange={() => toggleChecklist(item.key)}
+                disabled={saving}
+              />
+              <span className={item.done ? "text-muted-foreground line-through" : ""}>
+                {item.label}
+              </span>
               {item.done ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 ml-auto" />
               ) : (
@@ -260,7 +304,9 @@ function StripeReadinessPage() {
       <Card>
         <CardHeader>
           <CardTitle>Eligibility status</CardTitle>
-          <CardDescription>Result of the payments eligibility check (`recommend_payment_provider`).</CardDescription>
+          <CardDescription>
+            Result of the payments eligibility check (`recommend_payment_provider`).
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
@@ -310,7 +356,9 @@ function StripeReadinessPage() {
       <Card>
         <CardHeader>
           <CardTitle>Payments + price batch</CardTitle>
-          <CardDescription>Set once Stripe is enabled and prices have been created.</CardDescription>
+          <CardDescription>
+            Set once Stripe is enabled and prices have been created.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between rounded-md border border-border/40 px-3 py-3">
@@ -354,8 +402,9 @@ function StripeReadinessPage() {
         <CardHeader>
           <CardTitle>Webhook enforcement (12-month term)</CardTitle>
           <CardDescription>
-            Tracks the `customer.subscription.updated` handler that generates the 50% early-termination invoice when
-            `cancel_at_period_end=true` arrives before `contract_ends_at`.
+            Tracks the `customer.subscription.updated` handler that generates the 50%
+            early-termination invoice when `cancel_at_period_end=true` arrives before
+            `contract_ends_at`.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -424,7 +473,6 @@ function WebhookEventHistory({ orgId }: { orgId: string }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [reprocessingId, setReprocessingId] = useState<string | null>(null);
 
-
   async function load() {
     setLoading(true);
     const { data, error } = await supabase
@@ -444,15 +492,28 @@ function WebhookEventHistory({ orgId }: { orgId: string }) {
       .channel(`stripe_webhook_events:${orgId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "stripe_webhook_events", filter: `organization_id=eq.${orgId}` },
-        (payload) => setRows((prev) => [payload.new as WebhookEventRow, ...(prev ?? [])].slice(0, 50)),
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "stripe_webhook_events",
+          filter: `organization_id=eq.${orgId}`,
+        },
+        (payload) =>
+          setRows((prev) => [payload.new as WebhookEventRow, ...(prev ?? [])].slice(0, 50)),
       )
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "stripe_webhook_events", filter: `organization_id=eq.${orgId}` },
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "stripe_webhook_events",
+          filter: `organization_id=eq.${orgId}`,
+        },
         (payload) =>
           setRows((prev) =>
-            (prev ?? []).map((r) => (r.id === (payload.new as WebhookEventRow).id ? (payload.new as WebhookEventRow) : r)),
+            (prev ?? []).map((r) =>
+              r.id === (payload.new as WebhookEventRow).id ? (payload.new as WebhookEventRow) : r,
+            ),
           ),
       )
       .subscribe();
@@ -477,7 +538,6 @@ function WebhookEventHistory({ orgId }: { orgId: string }) {
     }
   }
 
-
   return (
     <Card>
       <CardHeader>
@@ -485,7 +545,8 @@ function WebhookEventHistory({ orgId }: { orgId: string }) {
           <div>
             <CardTitle>Webhook event history</CardTitle>
             <CardDescription>
-              Last 50 simulated and live `customer.subscription.updated` deliveries, newest first. Live updates as events arrive.
+              Last 50 simulated and live `customer.subscription.updated` deliveries, newest first.
+              Live updates as events arrive.
             </CardDescription>
           </div>
           <Button size="sm" variant="outline" onClick={load} disabled={loading}>
@@ -532,12 +593,22 @@ function WebhookEventHistory({ orgId }: { orgId: string }) {
                   {isOpen && (
                     <div className="mt-2 space-y-2">
                       <div className="text-xs text-muted-foreground grid sm:grid-cols-2 gap-x-4 gap-y-1">
-                        <div>sub: <code>{r.subscription_id ?? "—"}</code></div>
-                        <div>event_id: <code>{r.event_id ?? "—"}</code></div>
-                        <div>cancel_at_period_end: <code>{String(r.cancel_at_period_end)}</code></div>
+                        <div>
+                          sub: <code>{r.subscription_id ?? "—"}</code>
+                        </div>
+                        <div>
+                          event_id: <code>{r.event_id ?? "—"}</code>
+                        </div>
+                        <div>
+                          cancel_at_period_end: <code>{String(r.cancel_at_period_end)}</code>
+                        </div>
                         <div>
                           contract_ends_at:{" "}
-                          <code>{r.contract_ends_at ? new Date(r.contract_ends_at).toLocaleString() : "—"}</code>
+                          <code>
+                            {r.contract_ends_at
+                              ? new Date(r.contract_ends_at).toLocaleString()
+                              : "—"}
+                          </code>
                         </div>
                       </div>
                       {r.note && (
@@ -573,7 +644,6 @@ function WebhookEventHistory({ orgId }: { orgId: string }) {
                       )}
                     </div>
                   )}
-
                 </div>
               );
             })}
@@ -630,11 +700,13 @@ function WebhookSimulator({
     <div className="rounded-md border border-dashed border-border/60 p-4 space-y-3">
       <div className="flex items-center gap-2">
         <Beaker className="w-4 h-4 text-muted-foreground" />
-        <div className="font-medium text-sm">Test mode — simulate customer.subscription.updated</div>
+        <div className="font-medium text-sm">
+          Test mode — simulate customer.subscription.updated
+        </div>
       </div>
       <p className="text-xs text-muted-foreground">
-        Runs a fake event through the real processor so the readiness row updates exactly
-        as it will when Stripe is live. Result is tagged <code>[TEST]</code> in the notes.
+        Runs a fake event through the real processor so the readiness row updates exactly as it will
+        when Stripe is live. Result is tagged <code>[TEST]</code> in the notes.
       </p>
       <div className="grid sm:grid-cols-2 gap-3">
         <label className="flex items-center gap-2 text-sm">
@@ -655,7 +727,11 @@ function WebhookSimulator({
         </div>
       </div>
       <Button onClick={fire} disabled={running} size="sm">
-        {running ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Beaker className="w-4 h-4 mr-2" />}
+        {running ? (
+          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+        ) : (
+          <Beaker className="w-4 h-4 mr-2" />
+        )}
         Send simulated event
       </Button>
       {lastResult != null && (

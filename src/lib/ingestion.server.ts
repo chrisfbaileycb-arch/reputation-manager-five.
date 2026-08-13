@@ -149,7 +149,13 @@ export async function ingestPolledReviews(
   // Cache per-org response policy
   const policyCache = new Map<
     string,
-    { brandVoice: string; signature: string | null; autoMin: number; delay: number; enabled: boolean }
+    {
+      brandVoice: string;
+      signature: string | null;
+      autoMin: number;
+      delay: number;
+      enabled: boolean;
+    }
   >();
   async function getPolicy(orgId: string) {
     const cached = policyCache.get(orgId);
@@ -254,11 +260,7 @@ export async function ingestPolledReviews(
       const isYelp = p.platform === "yelp";
       const rating = p.rating ?? 0;
       const autoEligible = policy.enabled && !isYelp && rating >= policy.autoMin;
-      const status = isYelp
-        ? "copy_for_yelp"
-        : autoEligible
-          ? "auto_approved"
-          : "pending_approval";
+      const status = isYelp ? "copy_for_yelp" : autoEligible ? "auto_approved" : "pending_approval";
       const scheduled = autoEligible
         ? new Date(Date.now() + policy.delay * 60_000).toISOString()
         : null;

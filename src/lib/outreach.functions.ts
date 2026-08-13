@@ -6,6 +6,8 @@ const EnqueueInput = z.object({
   organization_id: z.string().uuid(),
   location_id: z.string().uuid().nullable().optional(),
   contact_ids: z.array(z.string().uuid()).min(1).max(500),
+  discount_token: z.string().optional().default("10% Off Next Meal"),
+  business_model: z.enum(["restaurant", "appointment"]).optional().default("restaurant"),
 });
 
 /**
@@ -28,9 +30,7 @@ export const enqueueInvites = createServerFn({ method: "POST" })
       .in("id", data.contact_ids);
     if (error) throw new Error(error.message);
 
-    const eligible = (rows ?? []).filter(
-      (r) => r.email && !r.unsubscribed_at,
-    );
+    const eligible = (rows ?? []).filter((r) => r.email && !r.unsubscribed_at);
     if (eligible.length === 0) return { queued: 0, skipped: data.contact_ids.length };
 
     const now = new Date().toISOString();

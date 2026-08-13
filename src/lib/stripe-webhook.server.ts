@@ -83,29 +83,29 @@ export async function processStripeEvent(
   const wouldEnforce =
     cancelling && contractEndsAt && new Date(contractEndsAt).getTime() > Date.now();
 
-  const action: ProcessResult["action"] = wouldEnforce
-    ? "early_termination_flagged"
-    : "logged";
+  const action: ProcessResult["action"] = wouldEnforce ? "early_termination_flagged" : "logged";
 
   const stamp = new Date().toISOString();
   const tag = simulated ? "[TEST]" : "[LIVE]";
   const line = `${stamp} ${tag} ${event.type} sub=${obj.id ?? "?"} cancel_at_period_end=${cancelling} contract_ends_at=${contractEndsAt ?? "n/a"} → ${action}`;
 
-  const merged = [line, existing?.webhook_notes ?? ""].filter(Boolean).join("\n").slice(0, NOTE_CAP);
+  const merged = [line, existing?.webhook_notes ?? ""]
+    .filter(Boolean)
+    .join("\n")
+    .slice(0, NOTE_CAP);
 
-  const { error } = await supabaseAdmin
-    .from("stripe_readiness")
-    .upsert(
-      {
-        organization_id: orgId,
-        webhook_last_event_at: stamp,
-        webhook_notes: merged,
-        // Real deliveries imply the endpoint is live; test mode does not.
-        webhook_enforcement_active:
-          simulated ? (existing?.webhook_enforcement_active ?? false) : true,
-      },
-      { onConflict: "organization_id" },
-    );
+  const { error } = await supabaseAdmin.from("stripe_readiness").upsert(
+    {
+      organization_id: orgId,
+      webhook_last_event_at: stamp,
+      webhook_notes: merged,
+      // Real deliveries imply the endpoint is live; test mode does not.
+      webhook_enforcement_active: simulated
+        ? (existing?.webhook_enforcement_active ?? false)
+        : true,
+    },
+    { onConflict: "organization_id" },
+  );
 
   if (error) {
     return {
@@ -122,23 +122,21 @@ export async function processStripeEvent(
   const truncatedPayload = JSON.stringify(event).slice(0, 8000);
   if (!opts.skipHistoryInsert) {
     await supabaseAdmin.from("stripe_webhook_events").insert({
-
-    organization_id: orgId,
-    event_id: event.id ?? null,
-    event_type: event.type,
-    simulated,
-    livemode: event.livemode ?? null,
-    action,
-    ok: true,
-    note: line,
-    subscription_id: obj.id ?? null,
-    cancel_at_period_end: cancelling,
-    contract_ends_at: contractEndsAt,
-    payload: JSON.parse(truncatedPayload),
-    received_at: stamp,
+      organization_id: orgId,
+      event_id: event.id ?? null,
+      event_type: event.type,
+      simulated,
+      livemode: event.livemode ?? null,
+      action,
+      ok: true,
+      note: line,
+      subscription_id: obj.id ?? null,
+      cancel_at_period_end: cancelling,
+      contract_ends_at: contractEndsAt,
+      payload: JSON.parse(truncatedPayload),
+      received_at: stamp,
     });
   }
-
 
   return {
     ok: true,

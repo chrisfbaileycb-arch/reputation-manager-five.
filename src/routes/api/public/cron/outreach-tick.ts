@@ -27,9 +27,8 @@ export const Route = createFileRoute("/api/public/cron/outreach-tick")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const { sendEmail, publicBaseUrl, newOutreachToken } = await import(
-          "@/lib/outreach.server"
-        );
+        const { sendEmail, publicBaseUrl, newOutreachToken } =
+          await import("@/lib/outreach.server");
         const { renderInviteHtml, renderInviteText, renderInviteSubject } =
           await import("@/lib/email-templates/invite");
         const { renderNudgeHtml, renderNudgeText, renderNudgeSubject } =
@@ -50,7 +49,9 @@ export const Route = createFileRoute("/api/public/cron/outreach-tick")({
 
         const { data: promoters } = await supabaseAdmin
           .from("feedback_submissions")
-          .select("id, organization_id, location_id, contact_id, rating, clicked_public_link, created_at")
+          .select(
+            "id, organization_id, location_id, contact_id, rating, clicked_public_link, created_at",
+          )
           .gte("rating", 4)
           .eq("clicked_public_link", false)
           .not("contact_id", "is", null)
@@ -137,12 +138,20 @@ export const Route = createFileRoute("/api/public/cron/outreach-tick")({
                   loc.google_place_id,
                 )}`
               : feedbackUrl;
-            const p = { contact_first_name: first, location_name: locationName, review_url: reviewUrl };
+            const p = {
+              contact_first_name: first,
+              location_name: locationName,
+              review_url: reviewUrl,
+            };
             subject = renderNudgeSubject(p);
             html = renderNudgeHtml(p);
             text = renderNudgeText(p);
           } else {
-            const p = { contact_first_name: first, location_name: locationName, feedback_url: feedbackUrl };
+            const p = {
+              contact_first_name: first,
+              location_name: locationName,
+              feedback_url: feedbackUrl,
+            };
             subject = renderInviteSubject(p);
             html = renderInviteHtml(p);
             text = renderInviteText(p);

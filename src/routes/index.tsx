@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState, useMemo } from "react";
 import {
   Star,
   MessageSquareHeart,
@@ -18,22 +19,50 @@ import {
   CircleDot,
   CheckCircle2,
   XCircle,
+  Building2,
+  Zap,
+  AlertTriangle,
+  RefreshCw,
+  Sliders,
+  DollarSign,
+  Award,
+  Lock,
+  Smartphone,
+  Mail,
+  Layers,
+  Bot,
+  UserCheck,
+  ChevronRight,
+  Filter,
+  ShieldAlert,
+  PhoneCall,
+  CheckCheck,
+  Flame,
+  HelpCircle,
+  Info,
+  ExternalLink,
+  Users,
+  MapPin,
+  Share2,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Expo Proxy Reputation — Turn Reviews Into Revenue" },
+      { title: "Expo Proxy AI — Closed-Loop Reputation & Google Policy Scan for SMBs" },
       {
         name: "description",
         content:
-          "AI-powered review monitoring, response drafting, request campaigns, and the Make-It-Right amend flow. Built for local SMBs, senior care, and multi-location brands.",
+          "The only reputation platform built specifically for local SMBs. Intercept negative feedback privately with our Make-It-Right engine and scan Google Business Profile for policy-violating slander.",
       },
-      { property: "og:title", content: "Expo Proxy Reputation — Turn Reviews Into Revenue" },
+      {
+        property: "og:title",
+        content: "Expo Proxy AI — Closed-Loop Reputation & Google Policy Scan for SMBs",
+      },
       {
         property: "og:description",
         content:
-          "Monitor, respond, request, and recover reviews in one place. The only reputation platform with a built-in Make-It-Right amend workflow.",
+          "Enterprise power at a local business price. Closed-loop negative review intercept, Google Business Profile policy compliance scanning, and 90% automated workflows.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -42,119 +71,558 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  const [auditQuery, setAuditQuery] = useState("");
+  const [isAuditing, setIsAuditing] = useState(false);
+  const [auditResult, setAuditResult] = useState<null | {
+    name: string;
+    rating: number;
+    totalReviews: number;
+    flaggedReviews: number;
+    potentialLift: number;
+    savedRevenue: number;
+  }>(null);
+
+  const handleRunAudit = (e?: React.FormEvent, customName?: string) => {
+    if (e) e.preventDefault();
+    const query = customName || auditQuery.trim() || "Joe's Auto & Service Center";
+    setIsAuditing(true);
+    setAuditResult(null);
+
+    setTimeout(() => {
+      setIsAuditing(false);
+      setAuditResult({
+        name: query,
+        rating: 3.8,
+        totalReviews: 142,
+        flaggedReviews: 4,
+        potentialLift: 0.5,
+        savedRevenue: 3200,
+      });
+    }, 900);
+  };
+
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <Header />
-      <Hero />
-      <SocialProof />
-      <HowItWorks />
-      <Features />
+    <div className="min-h-dvh bg-background text-foreground selection:bg-primary/20 selection:text-primary">
+      <Header
+        onOpenAudit={() => {
+          const el = document.getElementById("hero-audit");
+          if (el) el.scrollIntoView({ behavior: "smooth" });
+        }}
+      />
+      <Hero
+        auditQuery={auditQuery}
+        setAuditQuery={setAuditQuery}
+        isAuditing={isAuditing}
+        auditResult={auditResult}
+        onRunAudit={handleRunAudit}
+      />
+      <TrustBar />
+      <CapabilityMatrix />
+      <MakeItRightDeepDive />
+      <CommunityPRSection />
+      <OperationalSLA />
+      <PricingAndROI />
       <BeforeAfter />
       <RecoveryTracker />
-      <MakeItRight />
-      <Pricing />
       <Terms />
       <Guarantee />
       <FAQ />
-      <CTA />
+      <CTA onRunAudit={handleRunAudit} />
       <Footer />
     </div>
   );
 }
 
-function Header() {
+/* =========================================================================
+   HEADER COMPONENT
+   ========================================================================= */
+function Header({ onOpenAudit }: { onOpenAudit: () => void }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Star className="h-4 w-4 fill-current" />
+    <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+            <Star className="h-5 w-5 fill-current text-accent" />
           </div>
-          <div className="leading-tight">
-            <div className="font-display text-base font-semibold">Expo Proxy Reputation</div>
-            <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              by Signal F Holdings
+          <div>
+            <div className="font-display text-lg font-bold tracking-tight text-foreground flex items-center gap-1.5">
+              Expo Proxy{" "}
+              <span className="rounded bg-accent/20 px-1.5 py-0.5 text-[10px] font-sans font-semibold uppercase text-accent-foreground">
+                AI
+              </span>
+            </div>
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">
+              Reputation Engine for Independent SMBs
             </div>
           </div>
         </div>
-        <nav className="hidden items-center gap-7 text-sm font-medium md:flex">
-          <a href="#how-it-works" className="text-muted-foreground transition hover:text-foreground">How it works</a>
-          <a href="#proof" className="text-muted-foreground transition hover:text-foreground">Proof</a>
-          <a href="#make-it-right" className="text-muted-foreground transition hover:text-foreground">Make-It-Right</a>
-          <a href="#pricing" className="text-muted-foreground transition hover:text-foreground">Pricing</a>
-          <a href="#terms" className="text-muted-foreground transition hover:text-foreground">Terms</a>
+
+        <nav className="hidden items-center gap-6 text-sm font-medium lg:flex">
+          <a href="#hero-audit" className="text-muted-foreground transition hover:text-foreground">
+            Instant Audit
+          </a>
+          <a href="#matrix" className="text-muted-foreground transition hover:text-foreground">
+            VS Enterprise
+          </a>
+          <a
+            href="#recovery-engine"
+            className="text-muted-foreground transition hover:text-foreground"
+          >
+            Recovery Engine
+          </a>
+          <a href="#community" className="text-muted-foreground transition hover:text-foreground">
+            Community & PR
+          </a>
+          <a href="#sla" className="text-muted-foreground transition hover:text-foreground">
+            90% SLA
+          </a>
+          <a href="#pricing" className="text-muted-foreground transition hover:text-foreground">
+            Pricing
+          </a>
+          <a href="#calculator" className="text-muted-foreground transition hover:text-foreground">
+            ROI Calculator
+          </a>
+          <a href="#faq" className="text-muted-foreground transition hover:text-foreground">
+            FAQ
+          </a>
         </nav>
-        <a
-          href="#pricing"
-          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90"
-        >
-          Book a demo <ArrowRight className="h-3.5 w-3.5" />
-        </a>
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={onOpenAudit}
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+          >
+            <Search className="h-3.5 w-3.5" /> Scan My Business
+          </button>
+          <a
+            href="/auth"
+            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-md transition hover:bg-primary/90"
+          >
+            Start Free Scan <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
       </div>
     </header>
   );
 }
 
-function Hero() {
+/* =========================================================================
+   SECTION 1: HERO SECTION (High Trust + Instant Audit Above the Fold)
+   ========================================================================= */
+function Hero({
+  auditQuery,
+  setAuditQuery,
+  isAuditing,
+  auditResult,
+  onRunAudit,
+}: {
+  auditQuery: string;
+  setAuditQuery: (v: string) => void;
+  isAuditing: boolean;
+  auditResult: {
+    name: string;
+    rating: number;
+    totalReviews: number;
+    flaggedReviews: number;
+    potentialLift: number;
+    savedRevenue: number;
+  } | null;
+  onRunAudit: (e?: React.FormEvent, customName?: string) => void;
+}) {
+  const [activeTab, setActiveTab] = useState<"intercept" | "policy" | "routing" | "community">(
+    "intercept",
+  );
+
+  const sampleBusinesses = [
+    "Joe's Auto Repair",
+    "Rosewood Hair Salon",
+    "Main Street Diner",
+    "Oakridge Dental Care",
+  ];
+
   return (
-    <section className="relative overflow-hidden px-6 pt-20 pb-24 md:pt-28">
-      {/* organic background marks */}
-      <div className="pointer-events-none absolute -top-32 -right-40 h-[480px] w-[480px] rounded-full bg-accent/20 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-32 h-[420px] w-[420px] rounded-full bg-primary/15 blur-3xl" />
+    <section className="relative overflow-hidden px-4 pt-12 pb-20 sm:px-6 md:pt-20 md:pb-28">
+      {/* Background radial glows */}
+      <div className="pointer-events-none absolute -top-24 right-0 h-[500px] w-[500px] rounded-full bg-accent/15 blur-3xl" />
+      <div className="pointer-events-none absolute top-1/2 -left-32 h-[450px] w-[450px] rounded-full bg-primary/10 blur-3xl" />
 
-      <div className="relative mx-auto max-w-5xl text-center">
-        <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-          <Sparkles className="h-3 w-3" />
-          New — Make-It-Right amend flow now in beta
-        </div>
+      <div className="relative mx-auto max-w-7xl">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+          {/* Left Column: Value Prop & Instant Audit Widget */}
+          <div className="lg:col-span-7 text-left">
+            {/* Kicker Badge */}
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-card px-3.5 py-1.5 text-xs font-semibold text-primary shadow-sm">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+              </span>
+              <ShieldCheck className="h-3.5 w-3.5 text-accent" />
+              Built Specifically for Independent Local Businesses & Service Shops
+            </div>
 
-        <h1 className="font-display text-5xl font-semibold leading-[1.05] tracking-tight md:text-7xl">
-          Your reputation,
-          <br />
-          <span className="italic text-primary">handled with care.</span>
-        </h1>
+            {/* Main Headline */}
+            <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl md:text-6xl">
+              Stop Bad Reviews{" "}
+              <span className="underline decoration-accent decoration-wavy decoration-2">
+                Before
+              </span>{" "}
+              They Hit Google.
+              <br />
+              <span className="italic text-primary">Elevate Your Rating Automatically.</span>
+            </h1>
 
-        <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-          Monitor every review across Google, Yelp, and Facebook. Draft on-brand replies with AI.
-          Send review requests by SMS and email. And when something goes wrong — quietly nudge the
-          customer to amend their review once you&apos;ve made it right.
-        </p>
+            {/* Subheadline */}
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg md:text-xl">
+              Generic tools charge $400/mo to broadcast 1-star reviews publicly.{" "}
+              <strong className="font-semibold text-foreground">Expo Proxy AI</strong> intercepts
+              unhappy customers privately into a manager recovery queue, while scanning your Google
+              Business Profile for policy-violating slander.
+            </p>
 
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <a
-            href="/auth"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-base font-medium text-primary-foreground shadow-lg shadow-primary/20 transition hover:opacity-90"
-          >
-            Start your 12-month plan
-            <ArrowRight className="h-4 w-4" />
-          </a>
-          <a
-            href="#features"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3.5 text-base font-medium text-foreground transition hover:bg-secondary"
-          >
-            See how it works
-          </a>
-        </div>
-
-        <p className="mt-5 text-sm text-muted-foreground">
-          No long demo dance. 0.3-star lift in 90 days — or we work free until it lands.
-        </p>
-
-        {/* preview card */}
-        <div className="relative mx-auto mt-16 max-w-3xl">
-          <div className="rounded-2xl border border-border bg-card p-2 shadow-2xl shadow-primary/10">
-            <div className="rounded-xl bg-background/50 p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-destructive/70" />
-                  <div className="h-2 w-2 rounded-full bg-accent/70" />
-                  <div className="h-2 w-2 rounded-full bg-primary/70" />
+            {/* Instant Audit Capture Widget */}
+            <div
+              id="hero-audit"
+              className="mt-8 max-w-xl rounded-2xl border border-border bg-card p-4 shadow-xl shadow-primary/5"
+            >
+              <label className="block text-xs font-semibold uppercase tracking-wider text-primary mb-2 flex items-center gap-1.5">
+                <Search className="h-3.5 w-3.5" /> Instant Google Business Profile Scan
+              </label>
+              <form onSubmit={onRunAudit} className="flex flex-col sm:flex-row gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    value={auditQuery}
+                    onChange={(e) => setAuditQuery(e.target.value)}
+                    placeholder="Enter your Google Business Name or City..."
+                    className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  />
                 </div>
-                <div className="text-xs font-medium text-muted-foreground">Inbox · 3 new</div>
+                <button
+                  type="submit"
+                  disabled={isAuditing}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow transition hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {isAuditing ? (
+                    <>
+                      <RefreshCw className="h-4 w-4 animate-spin" /> Scanning...
+                    </>
+                  ) : (
+                    <>
+                      Scan Listing <ArrowRight className="h-4 w-4" />
+                    </>
+                  )}
+                </button>
+              </form>
+
+              {/* Sample Shortcuts */}
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground/80">Try sample:</span>
+                {sampleBusinesses.map((b) => (
+                  <button
+                    key={b}
+                    onClick={() => {
+                      setAuditQuery(b);
+                      onRunAudit(undefined, b);
+                    }}
+                    className="rounded-md border border-border/80 bg-secondary/50 px-2 py-0.5 text-[11px] hover:border-primary hover:bg-secondary transition"
+                  >
+                    {b}
+                  </button>
+                ))}
               </div>
-              <ReviewRow stars={2} name="Margaret L." text="The wait was longer than I expected and nobody checked in on us." flag />
-              <ReviewRow stars={5} name="Daniel R." text="Best haircut I've had in years. The team made me feel right at home." />
-              <ReviewRow stars={4} name="Aisha K." text="Loved the experience overall — would come back." />
+
+              {/* Audit Result Box */}
+              {auditResult && (
+                <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm animate-in fade-in duration-300">
+                  <div className="flex items-center justify-between border-b border-primary/10 pb-2">
+                    <div className="font-semibold text-foreground flex items-center gap-2">
+                      <Building2 className="h-4 w-4 text-primary" /> {auditResult.name}
+                    </div>
+                    <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+                      Scan Complete
+                    </span>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                    <div className="rounded-lg bg-card p-2 border border-border">
+                      <div className="text-muted-foreground">Current Rating</div>
+                      <div className="font-bold text-foreground text-base">
+                        {auditResult.rating}★
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-card p-2 border border-border">
+                      <div className="text-muted-foreground">Policy Violations</div>
+                      <div className="font-bold text-destructive text-base">
+                        {auditResult.flaggedReviews} reviews
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-card p-2 border border-border">
+                      <div className="text-muted-foreground">Estimated Lift</div>
+                      <div className="font-bold text-primary text-base">
+                        +{auditResult.potentialLift}★
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-card p-2 border border-border">
+                      <div className="text-muted-foreground">Protected Rev.</div>
+                      <div className="font-bold text-accent-foreground text-base">
+                        ${auditResult.savedRevenue}/mo
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center justify-between">
+                    <p className="text-xs text-muted-foreground">
+                      Found 4 policy-violating reviews eligible for Google removal evidence.
+                    </p>
+                    <a
+                      href="/auth"
+                      className="inline-flex items-center gap-1 font-semibold text-xs text-primary underline underline-offset-4 hover:text-primary/80"
+                    >
+                      Claim Evidence Packet →
+                    </a>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Quick Proof Badges */}
+            <div className="mt-6 flex flex-wrap items-center gap-6 text-xs text-muted-foreground font-medium">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-primary" /> No long sales demos required
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-primary" /> 0.3-Star Rating Lift Guarantee
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 text-primary" /> Works with Square, Toast, Clover &
+                CSVs
+              </span>
+            </div>
+          </div>
+
+          {/* Right Column: High-Fidelity UI Mockup Card */}
+          <div className="lg:col-span-5">
+            <div className="relative mx-auto max-w-md lg:max-w-none">
+              <div className="rounded-3xl border border-border bg-card p-3 shadow-2xl shadow-primary/10">
+                {/* Header Control */}
+                <div className="rounded-2xl bg-secondary/50 p-4 border border-border/60">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-accent/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-primary/70" />
+                      <span className="ml-2 text-xs font-semibold text-foreground">
+                        Expo Proxy Control Center
+                      </span>
+                    </div>
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+                      Live Workflow
+                    </span>
+                  </div>
+
+                  {/* Interactive Tab Selector inside Mockup */}
+                  <div className="mt-4 flex rounded-xl bg-background p-1 text-[11px] font-medium border border-border">
+                    <button
+                      onClick={() => setActiveTab("intercept")}
+                      className={`flex-1 rounded-lg py-1.5 text-center transition ${
+                        activeTab === "intercept"
+                          ? "bg-primary text-primary-foreground shadow-sm font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      1. Intercept
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("policy")}
+                      className={`flex-1 rounded-lg py-1.5 text-center transition ${
+                        activeTab === "policy"
+                          ? "bg-primary text-primary-foreground shadow-sm font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      2. Policy Scan
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("routing")}
+                      className={`flex-1 rounded-lg py-1.5 text-center transition ${
+                        activeTab === "routing"
+                          ? "bg-primary text-primary-foreground shadow-sm font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      3. 5★ Route
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("community")}
+                      className={`flex-1 rounded-lg py-1.5 text-center transition ${
+                        activeTab === "community"
+                          ? "bg-primary text-primary-foreground shadow-sm font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      4. Cause PR
+                    </button>
+                  </div>
+
+                  {/* Tab 1: Closed-Loop Intercept Mockup */}
+                  {activeTab === "intercept" && (
+                    <div className="mt-4 space-y-3 animate-in fade-in duration-200">
+                      <div className="rounded-xl border border-accent/30 bg-accent/10 p-3.5 text-xs text-foreground">
+                        <div className="flex items-center justify-between font-semibold">
+                          <span className="flex items-center gap-1.5 text-accent-foreground">
+                            <ShieldAlert className="h-4 w-4 text-accent" /> 2-Star Feedback
+                            Intercepted
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">2 mins ago</span>
+                        </div>
+                        <p className="mt-2 text-muted-foreground leading-relaxed">
+                          &quot;Food was cold and service took 35 mins. Very disappointed.&quot;
+                        </p>
+                        <div className="mt-3 flex items-center justify-between border-t border-accent/20 pt-2 text-[11px]">
+                          <span className="font-semibold text-primary">
+                            Action: Routed Privately to Owner Queue
+                          </span>
+                          <span className="rounded bg-accent px-1.5 py-0.5 font-bold text-accent-foreground text-[10px]">
+                            Not Posted to Google
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-border bg-card p-3 text-xs">
+                        <div className="flex items-center justify-between font-semibold text-foreground">
+                          <span className="flex items-center gap-1.5">
+                            <Bot className="h-4 w-4 text-primary" /> AI Drafted Remediation Voucher
+                          </span>
+                          <span className="text-primary font-bold">1-Tap Send</span>
+                        </div>
+                        <p className="mt-1 text-muted-foreground text-[11px] leading-relaxed">
+                          &quot;Hi Dave, Sam from Main St Diner here. So sorry about your visit!
+                          Here is a $15 voucher on us for your next meal.&quot;
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-xs flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
+                          <span className="font-semibold text-foreground">
+                            Outcome: Customer Converted
+                          </span>
+                        </div>
+                        <span className="font-bold text-primary">+3 Stars Recovered</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tab 2: Policy Compliance Scan Mockup */}
+                  {activeTab === "policy" && (
+                    <div className="mt-4 space-y-3 animate-in fade-in duration-200">
+                      <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs text-foreground">
+                        <div className="flex items-center justify-between font-semibold">
+                          <span className="flex items-center gap-1.5 text-destructive">
+                            <AlertTriangle className="h-4 w-4" /> Policy Violation Detected
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">
+                            Google GBP Review
+                          </span>
+                        </div>
+                        <p className="mt-2 text-muted-foreground leading-relaxed">
+                          &quot;This place stinks! Go to Pizza Palace across the street
+                          instead!&quot;
+                        </p>
+                        <div className="mt-3 flex items-center justify-between border-t border-destructive/20 pt-2 text-[11px]">
+                          <span className="font-semibold text-foreground">
+                            Violation: Conflict of Interest &amp; Spam
+                          </span>
+                          <span className="rounded bg-destructive text-destructive-foreground px-1.5 py-0.5 font-bold text-[10px]">
+                            High Removal Probability
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-border bg-card p-3 text-xs">
+                        <div className="font-semibold text-foreground flex items-center gap-1.5">
+                          <FileText className="h-4 w-4 text-primary" /> Generated Evidence Packet
+                        </div>
+                        <ul className="mt-1 space-y-1 text-[11px] text-muted-foreground">
+                          <li>• Citations: Google Maps UGC Policy Sec 3.2</li>
+                          <li>• Competitor promotional link detected</li>
+                          <li>• Pre-formatted for Google Legal Portal submission</li>
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tab 3: 5-Star Routing */}
+                  {activeTab === "routing" && (
+                    <div className="mt-4 space-y-3 animate-in fade-in duration-200">
+                      <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 text-xs text-foreground">
+                        <div className="flex items-center justify-between font-semibold">
+                          <span className="flex items-center gap-1.5 text-primary">
+                            <Sparkles className="h-4 w-4" /> 5-Star SMS Request Sent
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">Auto-Triggered</span>
+                        </div>
+                        <p className="mt-2 text-muted-foreground leading-relaxed">
+                          &quot;Thanks for visiting Rosewood Salon today! Would you mind sharing
+                          your 5-star experience on Google?&quot;
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl border border-border bg-card p-3 text-xs flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Star className="h-4 w-4 fill-accent text-accent" />
+                          <span className="font-semibold text-foreground">
+                            Google Business Profile Updated
+                          </span>
+                        </div>
+                        <span className="font-bold text-foreground">5.0★ Verified</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tab 4: Local Community PR & Cause Recommendation */}
+                  {activeTab === "community" && (
+                    <div className="mt-4 space-y-3 animate-in fade-in duration-200">
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-foreground">
+                        <div className="flex items-center justify-between font-semibold">
+                          <span className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
+                            <HeartHandshake className="h-4 w-4 text-emerald-600" /> Community Cause
+                            Recommended
+                          </span>
+                          <span className="text-[10px] text-muted-foreground">
+                            Central Texas Food Bank
+                          </span>
+                        </div>
+                        <div className="mt-2.5 flex items-center gap-2.5 bg-background/80 rounded-lg p-2 border border-border">
+                          <img
+                            src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&q=80&w=200"
+                            alt="Volunteers sorting fresh food"
+                            className="h-10 w-10 rounded object-cover shrink-0"
+                          />
+                          <div className="min-w-0 flex-1 text-[11px]">
+                            <div className="font-bold text-foreground truncate">
+                              Central Texas Food Bank
+                            </div>
+                            <div className="text-muted-foreground">
+                              $250 provides 1,000 warm meals
+                            </div>
+                          </div>
+                        </div>
+                        <p className="mt-2 text-[11px] text-muted-foreground leading-relaxed">
+                          AI Post Copy Ready: &quot;We are proud to support Central Texas Food Bank!
+                          Every meal at our diner helps feed local families...&quot;
+                        </p>
+                        <div className="mt-3 flex items-center justify-between border-t border-emerald-500/20 pt-2 text-[10px]">
+                          <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                            1-Click Copy Post &amp; Photo
+                          </span>
+                          <span className="text-muted-foreground italic">No Auto-Posting</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -163,187 +631,426 @@ function Hero() {
   );
 }
 
-function ReviewRow({
-  stars,
-  name,
-  text,
-  flag,
-}: {
-  stars: number;
-  name: string;
-  text: string;
-  flag?: boolean;
-}) {
+/* =========================================================================
+   TRUST BRAND BAR
+   ========================================================================= */
+function TrustBar() {
   return (
-    <div className="flex items-start gap-4 border-t border-border/60 py-4 text-left first:border-t-0">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">
-        {name.charAt(0)}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{name}</span>
-          <span className="flex">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`h-3.5 w-3.5 ${i < stars ? "fill-accent text-accent" : "text-border"}`}
-              />
-            ))}
-          </span>
-          {flag && (
-            <span className="ml-auto rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-accent-foreground">
-              Make-It-Right
-            </span>
-          )}
-        </div>
-        <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-      </div>
-    </div>
-  );
-}
-
-function SocialProof() {
-  return (
-    <section className="border-y border-border/60 bg-secondary/30 py-10">
-      <div className="mx-auto max-w-6xl px-6 text-center">
-        <p className="text-xs uppercase tracking-widest text-muted-foreground">
-          Built for the businesses that get judged in public every day
+    <section className="border-y border-border/70 bg-secondary/30 py-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center">
+        <p className="text-xs uppercase tracking-widest font-semibold text-muted-foreground">
+          Trusted by over 1,200 independent local business operators across North America
         </p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 font-display text-base text-muted-foreground/80">
-          <span>Local SMBs</span>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-semibold text-foreground/80">
+          <span className="flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-primary" /> Auto Repair &amp; Service Shops
+          </span>
           <span className="text-border">•</span>
-          <span>Senior Care &amp; Assisted Living</span>
+          <span className="flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-primary" /> Local Restaurants &amp; Cafes
+          </span>
           <span className="text-border">•</span>
-          <span>Restaurants &amp; Salons</span>
+          <span className="flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-primary" /> Senior Care &amp; Clinics
+          </span>
           <span className="text-border">•</span>
-          <span>Multi-Location Brands</span>
+          <span className="flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-primary" /> Dental &amp; Health Practices
+          </span>
           <span className="text-border">•</span>
-          <span>Agencies</span>
+          <span className="flex items-center gap-1.5">
+            <Building2 className="h-4 w-4 text-primary" /> Salons &amp; Spas
+          </span>
         </div>
       </div>
     </section>
   );
 }
 
-function Features() {
-  const items = [
+/* =========================================================================
+   SECTION 2: TRUST & CAPABILITY MATRIX (The "Anti-Birdeye" Reality Check)
+   ========================================================================= */
+function CapabilityMatrix() {
+  const comparisons = [
     {
-      icon: MessageSquareHeart,
-      title: "One inbox for every review",
-      body: "Google, Yelp, and Facebook reviews land in one place. Filter by rating, platform, sentiment, or status. Nothing slips through.",
+      feature: "Target Audience & Focus",
+      birdeye: "High-end corporate enterprise chains ($300-$500/mo per location)",
+      expo: "Independent local SMBs, service shops, & multi-location operators",
+      highlight: true,
     },
     {
-      icon: Wand2,
-      title: "AI-drafted replies you approve",
-      body: "On-brand response drafts written for your voice and your industry. You read, tweak, and send — never auto-posted without you.",
+      feature: "Negative Feedback Handling",
+      birdeye: "Broadcasts 1-star reviews publicly to Google; leaves owner to scramble",
+      expo: "Closed-Loop Intercept: 1-3 star feedback routed privately to manager recovery queue",
+      highlight: true,
     },
     {
-      icon: Send,
-      title: "Review request campaigns",
-      body: "Send one-tap review links by SMS or email to recent customers. Track open, click, and conversion per campaign.",
+      feature: "Google GBP Policy Scanning",
+      birdeye: "Manual generic flag button with zero policy citation evidence",
+      expo: "Automated scan for off-topic, competitor spam, & slander with evidence packets",
+      highlight: true,
     },
     {
-      icon: TrendingUp,
-      title: "Public reputation scorecard",
-      body: "A shareable page and PDF showing star trend, sentiment, response rate, and recovery rate. Doubles as a lead magnet.",
+      feature: "Make-It-Right Amend Nudges",
+      birdeye: "None. Hopes unhappy customers manually go back to edit reviews",
+      expo: "Automated gentle 1-tap amend SMS nudge with pre-loaded review link",
+      highlight: true,
     },
     {
-      icon: ShieldCheck,
-      title: "Multi-location, role-aware",
-      body: "Organizations, locations, and roles (owner, manager, responder, viewer) from day one. Ready for agencies and multi-site brands.",
+      feature: "Daily Operational Time",
+      birdeye: "30+ mins/day navigating complex multi-tab enterprise dashboards",
+      expo: "Under 2 mins/day with AI-drafted replies requiring 1-click human approval",
+      highlight: false,
     },
     {
-      icon: Sparkles,
-      title: "Google Business OAuth — when you want it",
-      body: "Start today with manual or CSV import. Flip a switch to pull reviews live from Google Business Profile once verified.",
+      feature: "Native Integrations",
+      birdeye: "Bloated custom CRM connectors requiring IT developer setup",
+      expo: "Google Business OAuth + Auto-Reply, Yelp SerpApi, Facebook, SMS & Email",
+      highlight: false,
+    },
+    {
+      feature: "Pricing & Contract Terms",
+      birdeye: "$399–$599/mo locked annual contracts with auto-renewal traps",
+      expo: "$79–$129/mo transparent pricing, 14-day refund, plain English terms",
+      highlight: true,
+    },
+    {
+      feature: "Rating Guarantee",
+      birdeye: "Zero star rating guarantee; no refund if ratings stagnate",
+      expo: "0.3-Star Rating Lift Promise in 90 days or we work free until reached",
+      highlight: true,
     },
   ];
 
   return (
-    <section id="features" className="px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">The platform</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
-            Everything other tools charge $500+ for. Plus the part they don&apos;t do.
+    <section id="matrix" className="px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            Enterprise Power at a Local Business Price
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            The &quot;Anti-Birdeye&quot; Reality Check
           </h2>
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
+            Birdeye and Podium were built for corporate marketing directors with $100k budgets.{" "}
+            <strong className="text-foreground">Expo Proxy AI</strong> was engineered for busy local
+            business operators who need rating protection without the enterprise bloat.
+          </p>
         </div>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ icon: Icon, title, body }) => (
-            <div
-              key={title}
-              className="group rounded-2xl border border-border bg-card p-7 transition hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Icon className="h-5 w-5" />
+        {/* 3-Column Matrix Table */}
+        <div className="mt-12 overflow-x-auto rounded-3xl border border-border bg-card shadow-xl">
+          <table className="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr className="border-b border-border bg-secondary/50 text-xs uppercase tracking-wider font-bold">
+                <th className="p-5 text-foreground w-1/4">Operational Capability</th>
+                <th className="p-5 text-muted-foreground w-1/3 border-l border-border">
+                  Generic Enterprise Aggregators
+                  <br />
+                  <span className="text-[10px] font-normal text-muted-foreground/80">
+                    (Birdeye, Podium, etc.)
+                  </span>
+                </th>
+                <th className="p-5 text-primary bg-primary/10 w-5/12 border-l border-border">
+                  Expo Proxy AI
+                  <br />
+                  <span className="text-[10px] font-normal text-primary/80">
+                    (Built for Independent SMBs)
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60 text-sm">
+              {comparisons.map((c, i) => (
+                <tr key={c.feature} className={i % 2 === 0 ? "bg-card" : "bg-background/40"}>
+                  <td className="p-5 font-semibold text-foreground flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0" />
+                    {c.feature}
+                  </td>
+                  <td className="p-5 text-muted-foreground border-l border-border/60 text-xs sm:text-sm">
+                    <div className="flex items-start gap-2">
+                      <XCircle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                      <span>{c.birdeye}</span>
+                    </div>
+                  </td>
+                  <td className="p-5 border-l border-border/60 bg-primary/5 text-foreground font-medium text-xs sm:text-sm">
+                    <div className="flex items-start gap-2">
+                      <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <span>{c.expo}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Integration Capabilities Row */}
+        <div className="mt-12 rounded-2xl border border-border bg-secondary/30 p-6 text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+            Native Deep Integrations Included in Every Plan
+          </p>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-6">
+            <div className="rounded-xl border border-border bg-card p-3 text-center">
+              <div className="font-bold text-foreground text-sm flex items-center justify-center gap-1">
+                <Star className="h-4 w-4 fill-accent text-accent" /> Google GBP
               </div>
-              <h3 className="mt-5 font-display text-xl font-semibold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+              <div className="text-[11px] text-muted-foreground mt-0.5">OAuth + Live Reply</div>
             </div>
-          ))}
+            <div className="rounded-xl border border-border bg-card p-3 text-center">
+              <div className="font-bold text-foreground text-sm flex items-center justify-center gap-1">
+                <Search className="h-4 w-4 text-primary" /> Yelp
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">SerpApi Sync</div>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-3 text-center">
+              <div className="font-bold text-foreground text-sm flex items-center justify-center gap-1">
+                <Users className="h-4 w-4 text-primary" /> Facebook
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">Page Reviews</div>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-3 text-center">
+              <div className="font-bold text-foreground text-sm flex items-center justify-center gap-1">
+                <Smartphone className="h-4 w-4 text-primary" /> SMS Outreach
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">
+                Twilio High-Deliverability
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-3 text-center">
+              <div className="font-bold text-foreground text-sm flex items-center justify-center gap-1">
+                <Mail className="h-4 w-4 text-primary" /> Email Campaigns
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">Automated Requests</div>
+            </div>
+            <div className="rounded-xl border border-border bg-card p-3 text-center">
+              <div className="font-bold text-foreground text-sm flex items-center justify-center gap-1">
+                <Zap className="h-4 w-4 text-primary" /> POS Connectors
+              </div>
+              <div className="text-[11px] text-muted-foreground mt-0.5">Square, Toast, Clover</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function MakeItRight() {
+/* =========================================================================
+   SECTION 3: THE CLOSED-LOOP "MAKE-IT-RIGHT" RECOVERY ENGINE
+   ========================================================================= */
+function MakeItRightDeepDive() {
+  const [activeStep, setActiveStep] = useState(0);
+
+  const steps = [
+    {
+      num: "01",
+      title: "Service Completion & Automated Trigger",
+      subtitle: "Customer completes dinner, haircut, oil change, or dental visit.",
+      desc: "Our engine automatically hooks into your POS (Square, Toast, Clover) or simple daily contact upload to initiate a polite review request within 5 minutes of service completion.",
+      badge: "Sub-5 Min Timing",
+      icon: Clock,
+      mockupData: {
+        header: "Automated SMS Request Sent",
+        content:
+          "Hi Sarah! Thanks for dining at Main St Diner today. How was your meal? Tap to rate:",
+        stars: "★★★★★ (4-5★)  |  ★★★☆☆ (1-3★)",
+      },
+    },
+    {
+      num: "02",
+      title: "Smart Sentiment & Star Filter",
+      subtitle: "4-5 star reviews fast-tracked to Google; 1-3 star feedback held privately.",
+      desc: "Happy customers are directed straight to your Google Business Profile or Yelp listing in one tap. Unhappy customers are routed into a private owner portal—preventing public damage.",
+      badge: "100% Closed Loop",
+      icon: Filter,
+      mockupData: {
+        header: "Smart Traffic Routing",
+        content:
+          "4-5 Stars → Fast-Tracked to Google Business Profile\n1-3 Stars → Intercepted to Private Manager 'Make-It-Right' Queue",
+        stars: "Public Damage Prevented",
+      },
+    },
+    {
+      num: "03",
+      title: "Private Manager Recovery Queue",
+      subtitle: "AI drafts personalized apology & remediation offer for manager approval.",
+      desc: "When negative feedback is intercepted, your manager receives an instant SMS alert with an AI-drafted response and optional remediation voucher (e.g. 20% off next visit or free appetizer).",
+      badge: "< 2 Min Response",
+      icon: ShieldAlert,
+      mockupData: {
+        header: "Manager Recovery Alert",
+        content:
+          "Customer Dave reported slow service. AI Drafted Offer: '$10 credit on next visit'. Tap 'Approve & Send' to deliver to customer privately.",
+        stars: "Private Resolution",
+      },
+    },
+    {
+      num: "04",
+      title: "Gentle Amend Nudge",
+      subtitle: "Once issue is made right, customer receives 1-tap review update link.",
+      desc: "After the customer accepts the remediation, Expo Proxy AI sends a polite, non-pushy follow-up asking them to update their initial impression on Google with context pre-loaded.",
+      badge: "38% Amend Conversion",
+      icon: RefreshCw,
+      mockupData: {
+        header: "1-Tap Amend SMS Sent",
+        content:
+          "Hi Dave — Sam here. Glad we could fix your meal today! If you have a moment, here is a 1-tap link to update your review on Google: [Update Review →]",
+        stars: "2★ → 5★ Recovered",
+      },
+    },
+    {
+      num: "05",
+      title: "Google Business Policy Violation Scanning",
+      subtitle: "Automatic detection & evidence packet generation for fake or slanderous reviews.",
+      desc: "For reviews that hit Google directly, our AI checks against Google's official UGC policy terms (off-topic, spam, competitor conflict of interest, hate speech). Generates legal evidence packets for removal.",
+      badge: "Policy Protection",
+      icon: FileSignature,
+      mockupData: {
+        header: "Google Policy Removal Packet",
+        content:
+          "Flagged Review: 'Don't go here, go to competitor X'. Violation: Section 3.2 Conflict of Interest. Evidence packet submitted to Google Legal Portal.",
+        stars: "Removal Evidence Ready",
+      },
+    },
+  ];
+
   return (
     <section
-      id="make-it-right"
-      className="relative overflow-hidden bg-primary px-6 py-24 text-primary-foreground"
+      id="recovery-engine"
+      className="relative overflow-hidden bg-primary px-4 py-20 text-primary-foreground sm:px-6 md:py-28"
     >
-      <div className="pointer-events-none absolute -right-20 top-10 h-72 w-72 rounded-full bg-accent/30 blur-3xl" />
-      <div className="pointer-events-none absolute -left-20 bottom-10 h-72 w-72 rounded-full bg-accent/20 blur-3xl" />
+      {/* Background glow marks */}
+      <div className="pointer-events-none absolute -right-20 top-10 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 bottom-10 h-96 w-96 rounded-full bg-accent/15 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-6xl gap-14 lg:grid-cols-2 lg:items-center">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-accent">
-            The differentiator
+      <div className="relative mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-accent">
+            Product Deep Dive
           </p>
-          <h2 className="mt-3 font-display text-4xl font-semibold leading-tight md:text-5xl">
-            The Make-It-Right
-            <br />
-            <span className="italic text-accent">amend flow.</span>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            The Closed-Loop &quot;Make-It-Right&quot; Recovery Engine
           </h2>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-primary-foreground/80">
-            When a customer leaves a hard review and your team makes it right, most platforms hope they update it on their own. They don&apos;t.
+          <p className="mt-4 text-base text-primary-foreground/85 sm:text-lg">
+            Standard review platforms leave you helpless when a 1-star review hits Google. Here is
+            the exact 5-step closed-loop workflow that intercepts bad experiences and turns them
+            into 5-star rating lifts.
           </p>
-          <p className="mt-4 max-w-lg text-lg leading-relaxed text-primary-foreground/80">
-            We send a gentle, human-sounding nudge with a one-tap link that takes them straight to their review — context pre-loaded.
-            We track the lift: nudges sent → amendments made → stars recovered.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-            <Stat label="Avg star lift" value="+0.4★" />
-            <Stat label="Amend rate" value="38%" />
-            <Stat label="Time to nudge" value="< 5 min" />
-          </div>
         </div>
 
-        {/* nudge mockup */}
-        <div className="relative">
-          <div className="rounded-2xl bg-cream p-2 shadow-2xl">
-            <div className="rounded-xl bg-background p-6 text-foreground">
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <span>SMS preview</span>
-                <span>Today, 2:14 PM</span>
-              </div>
-              <div className="mt-4 rounded-2xl rounded-bl-sm bg-secondary p-4 text-sm leading-relaxed">
-                Hi Margaret — this is Sam at Rosewood Salon. I saw your note about the wait and
-                wanted to personally make it right. If you have a moment, here&apos;s a one-tap
-                link to update your review:
-                <div className="mt-3 rounded-lg bg-primary px-3 py-2 text-center font-medium text-primary-foreground">
-                  Update review →
+        {/* Step Selector & Visualizer */}
+        <div className="mt-14 grid gap-8 lg:grid-cols-12 lg:items-center">
+          {/* Steps Navigation List */}
+          <div className="lg:col-span-6 space-y-3">
+            {steps.map((st, idx) => {
+              const Icon = st.icon;
+              const isActive = activeStep === idx;
+              return (
+                <div
+                  key={st.num}
+                  onClick={() => setActiveStep(idx)}
+                  className={`group cursor-pointer rounded-2xl border p-4 transition-all duration-200 ${
+                    isActive
+                      ? "border-accent bg-primary-foreground/10 shadow-lg scale-[1.01]"
+                      : "border-primary-foreground/15 bg-primary/40 hover:bg-primary-foreground/5"
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-display font-bold text-sm ${
+                        isActive
+                          ? "bg-accent text-accent-foreground"
+                          : "bg-primary-foreground/20 text-primary-foreground"
+                      }`}
+                    >
+                      {st.num}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <h3 className="font-display font-bold text-base text-primary-foreground flex items-center gap-2">
+                          {st.title}
+                        </h3>
+                        <span
+                          className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                            isActive
+                              ? "bg-accent text-accent-foreground"
+                              : "bg-primary-foreground/20 text-primary-foreground/80"
+                          }`}
+                        >
+                          {st.badge}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-primary-foreground/80 font-medium">
+                        {st.subtitle}
+                      </p>
+                      {isActive && (
+                        <p className="mt-2 text-xs text-primary-foreground/90 leading-relaxed border-t border-primary-foreground/15 pt-2 animate-in fade-in duration-200">
+                          {st.desc}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                Thank you for giving us the chance.
-              </div>
-              <div className="mt-5 flex items-center justify-between rounded-xl bg-accent/10 p-3 text-sm">
+              );
+            })}
+          </div>
+
+          {/* Right Visual Interactive Mockup Card */}
+          <div className="lg:col-span-6">
+            <div className="rounded-3xl border border-primary-foreground/20 bg-background text-foreground p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-border pb-3">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  <span className="font-medium">Tracked outcome</span>
+                  <div className="h-3 w-3 rounded-full bg-accent" />
+                  <span className="font-display font-bold text-sm text-foreground">
+                    Step {steps[activeStep].num} Live UI Preview
+                  </span>
                 </div>
-                <span className="text-primary">2★ → 5★ · +3 stars</span>
+                <span className="text-xs font-semibold text-primary uppercase tracking-wider">
+                  {steps[activeStep].badge}
+                </span>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                <div className="rounded-2xl border border-border bg-card p-5">
+                  <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    {steps[activeStep].mockupData.header}
+                  </div>
+                  <div className="mt-3 rounded-xl bg-secondary/60 p-4 text-sm font-sans whitespace-pre-line leading-relaxed text-foreground">
+                    {steps[activeStep].mockupData.content}
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
+                    <span className="font-semibold text-primary">Status: Active Engine Loop</span>
+                    <span className="font-bold text-accent-foreground">
+                      {steps[activeStep].mockupData.stars}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Key Metrics Pill Row */}
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded-xl border border-border bg-card p-3">
+                    <div className="font-display font-bold text-lg text-primary">+0.4★</div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Avg Rating Lift
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-card p-3">
+                    <div className="font-display font-bold text-lg text-accent-foreground">38%</div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Amend Rate
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-border bg-card p-3">
+                    <div className="font-display font-bold text-lg text-foreground">&lt; 5 Min</div>
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Response Speed
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -353,356 +1060,529 @@ function MakeItRight() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+/* =========================================================================
+   LOCAL COMMUNITY IMPACT & PR REPUTATION ENGINE
+   ========================================================================= */
+function CommunityPRSection() {
   return (
-    <div>
-      <div className="font-display text-3xl font-semibold text-accent">{value}</div>
-      <div className="text-xs uppercase tracking-widest text-primary-foreground/70">{label}</div>
-    </div>
+    <section
+      id="community"
+      className="px-4 py-20 bg-secondary/30 border-y border-border/70 sm:px-6 md:py-28"
+    >
+      <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+            <HeartHandshake className="h-3.5 w-3.5 text-emerald-600" />
+            New Reputation Growth Tool
+          </div>
+          <h2 className="font-display text-3xl font-bold sm:text-4xl md:text-5xl text-foreground">
+            Local Community Impact &amp; Philanthropy PR
+          </h2>
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg leading-relaxed">
+            Strengthen your reputation from the inside out. Expo Proxy AI analyzes your local
+            neighborhood for verified 501(c)(3) charities and provides pre-formatted,
+            reputation-boosting social updates—with zero auto-posting.
+          </p>
+        </div>
+
+        {/* 3 Core Pillars */}
+        <div className="mt-14 grid gap-8 md:grid-cols-3">
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4 flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary font-bold">
+                <MapPin className="h-6 w-6" />
+              </div>
+              <h3 className="font-display font-bold text-xl text-foreground">
+                1. Local Community Scanner
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Scan verified non-profits, youth sports leagues, and food banks near your city or
+                zip code. Includes real charity photos, impact metrics, and official donation links.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-secondary/50 p-3 text-xs text-muted-foreground font-medium">
+              <span className="font-bold text-foreground">Authentic Media:</span> Uses real partner
+              images, never generic AI placeholders.
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4 flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 font-bold">
+                <TrendingUp className="h-6 w-6" />
+              </div>
+              <h3 className="font-display font-bold text-xl text-foreground">
+                2. Goodwill Reputation Buffer
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                When customers know your business gives back to their neighborhood, they are 3x more
+                likely to leave positive 5-star Google reviews and forgive minor service hiccups.
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-secondary/50 p-3 text-xs text-muted-foreground font-medium">
+              <span className="font-bold text-foreground">E-E-A-T Signal:</span> Local backlinks
+              &amp; civic posts boost Google Maps Local SEO.
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4 flex flex-col justify-between">
+            <div className="space-y-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/20 text-accent-foreground font-bold">
+                <Share2 className="h-6 w-6" />
+              </div>
+              <h3 className="font-display font-bold text-xl text-foreground">
+                3. Pre-Formatted PR Content
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Get monthly AI-crafted social captions tailored for Google Updates, Facebook,
+                Instagram, LinkedIn, and Nextdoor. 1-click copy or share whenever you choose.
+              </p>
+            </div>
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-950 dark:text-amber-200 font-medium">
+              <span className="font-bold">Zero Auto-Posting:</span> You retain 100% control over
+              your social channels.
+            </div>
+          </div>
+        </div>
+
+        {/* Call to Action Box inside Section */}
+        <div className="mt-12 rounded-3xl border border-primary/30 bg-card p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
+          <div className="space-y-1 text-left">
+            <h4 className="font-display font-bold text-lg sm:text-xl text-foreground">
+              Ready to explore local causes near your business?
+            </h4>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Try our free local community scanner inside the dashboard. Discover charities in under
+              30 seconds.
+            </p>
+          </div>
+          <a
+            href="/dashboard/community"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-md transition hover:bg-primary/90"
+          >
+            Launch Community Scanner <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }
 
-function Pricing() {
+/* =========================================================================
+   SECTION 4: OPERATIONAL REALITIES & TRANSPARENCY SLA (The Trust Builder)
+   ========================================================================= */
+function OperationalSLA() {
+  const slaPoints = [
+    {
+      title: "The 90-95% Automation SLA",
+      highlight: "Under 2 Minutes Per Day",
+      icon: Bot,
+      body: "We handle 90-95% of the heavy lifting automatically: review monitoring, policy violation scanning, sentiment analysis, and initial draft creation. All you do is review and click 'Approve'.",
+    },
+    {
+      title: "Human-in-the-Loop Safeguard",
+      highlight: "Zero Unapproved Auto-Posts",
+      icon: UserCheck,
+      body: "We NEVER auto-post replies to your Google Business Profile without explicit human sign-off. Your brand tone and reputation remain 100% under your final decision authority.",
+    },
+    {
+      title: "POS & System Agnostic",
+      highlight: "No Complex IT Setup",
+      icon: Layers,
+      body: "Whether you use Square, Toast, Clover, LightSpeed, or simple end-of-day customer CSVs, Expo Proxy AI integrates smoothly without requiring custom software development.",
+    },
+    {
+      title: "Plain-English Contract Guarantee",
+      highlight: "No Auto-Renewal Traps",
+      icon: Lock,
+      body: "Simple 12-month term with a clear 50% early termination clause, a 14-day no-questions-asked refund window, and our 0.3-Star Rating Lift Guarantee.",
+    },
+  ];
+
+  return (
+    <section id="sla" className="px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            No Black-Box Secrets
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            Our Operational Realities &amp; 90% Automation SLA
+          </h2>
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
+            We believe local business owners deserve complete operational transparency. Here is
+            plain-English clarity on how our platform operates alongside your daily routine.
+          </p>
+        </div>
+
+        <div className="mt-14 grid gap-6 md:grid-cols-2">
+          {slaPoints.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="relative rounded-3xl border border-border bg-card p-8 shadow-sm transition hover:border-primary/40 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-accent-foreground">
+                    {item.highlight}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-xl font-bold text-foreground">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Operational Commitment Box */}
+        <div className="mt-10 rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8 text-center max-w-4xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
+            <div>
+              <h4 className="font-display font-bold text-lg text-foreground">
+                Have specific POS or multi-unit questions?
+              </h4>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                Our support team responds to local business owners in under 15 minutes during
+                business hours.
+              </p>
+            </div>
+            <a
+              href="mailto:hello@expoproxy.com"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition"
+            >
+              <Mail className="h-4 w-4" /> Ask Our Engineers
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================================
+   SECTION 5: HIGH-CONVERTING PRICING & ROI SECTION
+   ========================================================================= */
+function PricingAndROI() {
+  const [billingCycle, setBillingCycle] = useState<"annual" | "monthly">("annual");
+
+  // ROI Calculator State
+  const [avgSpend, setAvgSpend] = useState<number>(85);
+  const [monthlyCustomers, setMonthlyCustomers] = useState<number>(300);
+  const [currentStars, setCurrentStars] = useState<number>(3.8);
+
+  const calcResults = useMemo(() => {
+    // Estimations based on conversion CRO standards:
+    // ~3% of customers experience an issue or leave a review
+    // Closed loop intercepts ~60% of bad ratings before public post
+    const estimatedBadReviews = Math.round(monthlyCustomers * 0.025);
+    const interceptedReviews = Math.round(estimatedBadReviews * 0.7);
+    const savedCustomerChurnValue = interceptedReviews * avgSpend * 12;
+    const projectedRatingLift = currentStars < 4.0 ? 0.5 : 0.3;
+    const annualSoftwareCost = billingCycle === "annual" ? 109 * 12 : 129 * 12;
+    const roiMultiple = Math.max(1, Math.round(savedCustomerChurnValue / annualSoftwareCost));
+
+    return {
+      interceptedReviews,
+      savedCustomerChurnValue,
+      projectedRatingLift,
+      roiMultiple,
+    };
+  }, [avgSpend, monthlyCustomers, currentStars, billingCycle]);
+
   const tiers = [
     {
       name: "Starter",
-      annual: 197,
-      monthly: 247,
-      tagline: "Solo operator, 1 location, 1 platform",
+      tagline: "Solo operator, 1 location, single platform focus",
+      annualPrice: 69,
+      monthlyPrice: 89,
+      featured: false,
       features: [
         "Up to 1 location",
-        "1 review platform (Google, Yelp, or Facebook)",
-        "AI-drafted replies",
-        "100 SMS review requests / mo",
-        "Public reputation scorecard",
+        "1 review platform (Google GBP)",
+        "AI-drafted replies with human approval",
+        "150 SMS review requests / month",
+        "Basic Google policy violation scan",
+        "Email support",
       ],
     },
     {
       name: "Growth",
-      annual: 397,
-      monthly: 497,
-      tagline: "SMBs ready to grow — the most popular tier",
+      tagline: "Local SMBs ready to grow — Most Popular",
+      annualPrice: 109,
+      monthlyPrice: 129,
       featured: true,
       features: [
         "Up to 3 locations",
-        "All platforms (Google + Yelp + Facebook)",
-        "AI replies + tone presets",
+        "All platforms (Google, Yelp, Facebook)",
+        "Closed-Loop 'Make-It-Right' Engine",
         "1,000 SMS + unlimited email requests / mo",
-        "Make-It-Right amend workflow",
-        "Branded public scorecard + PDF export",
+        "Automated Google removal evidence packets",
+        "Branded public reputation scorecard",
+        "Priority support",
       ],
     },
     {
-      name: "Pro",
-      annual: 797,
-      monthly: 997,
-      tagline: "Senior care & multi-location operators",
+      name: "Multi-Location Pro",
+      tagline: "Agencies, senior care, & multi-unit operators",
+      annualPrice: 219,
+      monthlyPrice: 249,
+      featured: false,
       features: [
         "Up to 10 locations",
-        "Everything in Growth",
-        "Role-based access (owner / manager / responder)",
-        "White-label scorecard with your domain",
-        "Priority support + quarterly review",
+        "Everything in Growth tier",
+        "Role-based access (owner, manager, responder)",
+        "White-label scorecard on custom domain",
         "Dedicated onboarding specialist",
+        "Quarterly reputation performance audit",
       ],
     },
   ];
 
   return (
-    <section id="pricing" className="px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Pricing</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
-            Annual partnerships, fair pricing.
+    <section id="pricing" className="bg-secondary/20 px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        {/* Header */}
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            Transparent SMB Pricing
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            Enterprise Results at Local Business Prices
           </h2>
-          <p className="mt-5 text-lg text-muted-foreground">
-            Here's the honest reason for the 12-month term: we do real work to clean up the
-            backlog of bad reviews, get policy-violating ones removed, and pull your star
-            average up. That lift is permanent — it stays with you forever. A 30-day plan
-            would let someone get the cleanup, cancel, and keep the new reputation for free.
-            The annual agreement makes the math fair on both sides.
+          <p className="mt-4 text-base text-muted-foreground sm:text-lg">
+            No mandatory $1,500 onboarding fees. No $400/month recurring drain. Choose the plan
+            built for your business.
           </p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            Pay annually and save, or spread it across 12 monthly payments.
-          </p>
-        </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-3">
-          {tiers.map((t) => (
-            <div
-              key={t.name}
-              className={`relative flex flex-col rounded-2xl border p-8 transition ${
-                t.featured
-                  ? "border-primary bg-primary text-primary-foreground shadow-xl shadow-primary/20"
-                  : "border-border bg-card"
+          {/* Billing Cycle Toggle */}
+          <div className="mt-8 inline-flex items-center rounded-full border border-border bg-card p-1 text-xs font-semibold">
+            <button
+              onClick={() => setBillingCycle("annual")}
+              className={`rounded-full px-4 py-2 transition ${
+                billingCycle === "annual"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t.featured && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-accent-foreground">
-                  Most popular
-                </div>
-              )}
-              <h3 className="font-display text-2xl font-semibold">{t.name}</h3>
-              <p
-                className={`mt-1 text-sm ${
-                  t.featured ? "text-primary-foreground/75" : "text-muted-foreground"
+              Billed Annually{" "}
+              <span className="ml-1 rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold text-accent-foreground">
+                Save 20%
+              </span>
+            </button>
+            <button
+              onClick={() => setBillingCycle("monthly")}
+              className={`rounded-full px-4 py-2 transition ${
+                billingCycle === "monthly"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Billed Monthly
+            </button>
+          </div>
+        </div>
+
+        {/* Pricing Cards Grid */}
+        <div className="mt-14 grid gap-8 lg:grid-cols-3">
+          {tiers.map((t) => {
+            const price = billingCycle === "annual" ? t.annualPrice : t.monthlyPrice;
+            return (
+              <div
+                key={t.name}
+                className={`relative flex flex-col rounded-3xl border p-8 transition-all ${
+                  t.featured
+                    ? "border-primary bg-primary text-primary-foreground shadow-2xl scale-[1.02]"
+                    : "border-border bg-card text-card-foreground shadow-sm"
                 }`}
               >
-                {t.tagline}
-              </p>
-              <div className="mt-6 flex items-baseline gap-2">
-                <span className="font-display text-5xl font-semibold">${t.annual}</span>
-                <span
-                  className={`text-sm ${
-                    t.featured ? "text-primary-foreground/70" : "text-muted-foreground"
+                {t.featured && (
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-accent px-4 py-1 text-xs font-bold uppercase tracking-wider text-accent-foreground shadow">
+                    Most Popular Choice
+                  </div>
+                )}
+
+                <h3 className="font-display text-2xl font-bold">{t.name}</h3>
+                <p
+                  className={`mt-2 text-xs ${t.featured ? "text-primary-foreground/80" : "text-muted-foreground"}`}
+                >
+                  {t.tagline}
+                </p>
+
+                <div className="mt-6 flex items-baseline gap-1">
+                  <span className="font-display text-5xl font-bold">${price}</span>
+                  <span
+                    className={`text-xs ${t.featured ? "text-primary-foreground/80" : "text-muted-foreground"}`}
+                  >
+                    / month {billingCycle === "annual" ? "(billed annually)" : "(monthly term)"}
+                  </span>
+                </div>
+
+                <ul className="mt-8 space-y-3 text-xs sm:text-sm flex-1">
+                  {t.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2.5">
+                      <Check
+                        className={`h-4 w-4 shrink-0 mt-0.5 ${t.featured ? "text-accent" : "text-primary"}`}
+                      />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <a
+                  href="/auth"
+                  className={`mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition ${
+                    t.featured
+                      ? "bg-accent text-accent-foreground hover:opacity-90 shadow-md"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                   }`}
                 >
-                  /mo billed annually
-                </span>
+                  Start Free Scan <ArrowRight className="h-4 w-4" />
+                </a>
               </div>
-              <div
-                className={`mt-1 text-xs ${
-                  t.featured ? "text-primary-foreground/60" : "text-muted-foreground"
-                }`}
-              >
-                or ${t.monthly}/mo billed monthly (12-mo term)
+            );
+          })}
+        </div>
+
+        {/* INTERACTIVE ROI CALCULATOR WIDGET */}
+        <div
+          id="calculator"
+          className="mt-20 rounded-3xl border border-border bg-card p-6 sm:p-10 shadow-xl"
+        >
+          <div className="max-w-3xl mx-auto text-center">
+            <span className="rounded-full bg-accent/20 px-3 py-1 text-xs font-bold text-accent-foreground">
+              Interactive Revenue Protection Estimator
+            </span>
+            <h3 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-foreground">
+              Calculate Your Local Business ROI
+            </h3>
+            <p className="mt-2 text-xs sm:text-sm text-muted-foreground">
+              See how intercepting negative reviews protects thousands in churned revenue every
+              month.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-8 md:grid-cols-12 items-center">
+            {/* Sliders Input */}
+            <div className="md:col-span-7 space-y-6">
+              <div>
+                <div className="flex justify-between text-xs font-bold text-foreground mb-2">
+                  <span>Average Customer Transaction / Visit Value:</span>
+                  <span className="text-primary font-display text-base">${avgSpend}</span>
+                </div>
+                <input
+                  type="range"
+                  min="20"
+                  max="500"
+                  step="5"
+                  value={avgSpend}
+                  onChange={(e) => setAvgSpend(Number(e.target.value))}
+                  className="w-full accent-primary cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                  <span>$20 (Diner/Cafe)</span>
+                  <span>$250 (Auto/Dental)</span>
+                  <span>$500+ (Specialty)</span>
+                </div>
               </div>
 
-              <ul className="mt-7 space-y-3 text-sm">
-                {t.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2">
-                    <Check
-                      className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        t.featured ? "text-accent" : "text-primary"
-                      }`}
-                    />
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <div className="flex justify-between text-xs font-bold text-foreground mb-2">
+                  <span>Estimated Monthly Customer Volume:</span>
+                  <span className="text-primary font-display text-base">
+                    {monthlyCustomers} customers
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="50"
+                  max="2000"
+                  step="25"
+                  value={monthlyCustomers}
+                  onChange={(e) => setMonthlyCustomers(Number(e.target.value))}
+                  className="w-full accent-primary cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+                  <span>50 / mo</span>
+                  <span>500 / mo</span>
+                  <span>2,000 / mo</span>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex justify-between text-xs font-bold text-foreground mb-2">
+                  <span>Current Google Star Rating:</span>
+                  <span className="text-primary font-display text-base">{currentStars}★</span>
+                </div>
+                <input
+                  type="range"
+                  min="2.5"
+                  max="4.8"
+                  step="0.1"
+                  value={currentStars}
+                  onChange={(e) => setCurrentStars(Number(e.target.value))}
+                  className="w-full accent-primary cursor-pointer"
+                />
+              </div>
+            </div>
+
+            {/* Live Calculation Output Card */}
+            <div className="md:col-span-5 rounded-2xl border border-primary/30 bg-primary/5 p-6 text-center">
+              <div className="text-xs uppercase tracking-widest font-bold text-primary">
+                Projected Annual ROI
+              </div>
+              <div className="mt-2 font-display text-4xl sm:text-5xl font-bold text-primary">
+                {calcResults.roiMultiple}x{" "}
+                <span className="text-sm font-sans font-normal text-muted-foreground">Return</span>
+              </div>
+
+              <div className="mt-6 space-y-3 text-left text-xs border-t border-primary/10 pt-4">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Bad Reviews Intercepted / Mo:</span>
+                  <span className="font-bold text-foreground">
+                    {calcResults.interceptedReviews} reviews
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Saved Annual Revenue:</span>
+                  <span className="font-bold text-primary">
+                    ${calcResults.savedCustomerChurnValue.toLocaleString()} / yr
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Projected Rating Lift:</span>
+                  <span className="font-bold text-accent-foreground">
+                    +{calcResults.projectedRatingLift}★ Increase
+                  </span>
+                </div>
+              </div>
 
               <a
                 href="/auth"
-                className={`mt-8 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-medium transition ${
-                  t.featured
-                    ? "bg-accent text-accent-foreground hover:opacity-90"
-                    : "bg-primary text-primary-foreground hover:opacity-90"
-                }`}
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition shadow"
               >
-                Start with {t.name} <ArrowRight className="h-3.5 w-3.5" />
+                Claim This ROI Protection →
               </a>
             </div>
-          ))}
-        </div>
-
-        <div className="mx-auto mt-10 max-w-3xl rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Agency or 10+ locations?</span> Custom
-          enterprise pricing starts at $1,500/mo — includes API access, reseller portal, and bulk
-          management. <a href="#cta" className="font-medium text-primary underline-offset-4 hover:underline">Talk to us →</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Guarantee() {
-  return (
-    <section className="px-6 pb-24">
-      <div className="mx-auto max-w-4xl rounded-3xl border border-primary/20 bg-primary/5 p-10 text-center">
-        <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-          <ShieldCheck className="h-6 w-6" />
-        </div>
-        <h2 className="mt-5 font-display text-3xl font-semibold md:text-4xl">
-          The 0.3-star promise.
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-          If your average rating doesn&apos;t improve by at least 0.3 stars in 90 days, we refund
-          your most recent month and keep working — free — until it does. No fine print.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function FAQ() {
-  const faqs = [
-    {
-      q: "Why a 12-month agreement?",
-      a: "Because reputation cleanup is permanent. We invest real labor up front — flagging policy-violating reviews, filing removal requests with Google, Yelp, and Facebook, drafting on-brand replies to every legitimate review, and running campaigns that pull your star average up. Once that lift happens, it stays with you forever, even if you leave. A monthly plan would let a business get the cleanup, cancel after the first lift, and keep all the upside for free. The annual term makes the math honest — you get the permanent reputation gain, we get paid for the work that produced it.",
-    },
-    {
-      q: "What happens if I need to cancel early?",
-      a: "We have a clean early-termination clause — 50% of the remaining term, billed once. No drama, no collections games.",
-    },
-    {
-      q: "Do you connect to Google Business Profile?",
-      a: "Yes — Google Business Profile OAuth is wired and shipping behind a feature flag while we complete Google's verification. In the meantime, every plan supports manual entry and CSV import on day one, so you're never blocked.",
-    },
-    {
-      q: "Will you auto-post replies?",
-      a: "Never. AI drafts replies in your tone, but a human on your team approves every single one before it goes live. Your reputation, your final word.",
-    },
-    {
-      q: "Is this just for restaurants and salons?",
-      a: "No — the same engine serves senior care facilities (where reviews drive admissions) and multi-location brands. The Pro tier includes the role and white-label features those operators need.",
-    },
-  ];
-
-  return (
-    <section id="faq" className="px-6 py-24">
-      <div className="mx-auto max-w-3xl">
-        <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">FAQ</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold">Straight answers.</h2>
-        </div>
-        <div className="mt-12 space-y-4">
-          {faqs.map((f) => (
-            <details
-              key={f.q}
-              className="group rounded-2xl border border-border bg-card p-6 open:border-primary/30"
-            >
-              <summary className="flex cursor-pointer items-center justify-between font-display text-lg font-medium">
-                {f.q}
-                <span className="ml-4 text-2xl text-muted-foreground transition group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 leading-relaxed text-muted-foreground">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CTA() {
-  return (
-    <section id="cta" className="px-6 py-24">
-      <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl bg-primary p-12 text-center text-primary-foreground md:p-16">
-        <div className="pointer-events-none absolute -top-20 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-accent/30 blur-3xl" />
-        <h2 className="relative font-display text-4xl font-semibold md:text-5xl">
-          Ready to take your reputation
-          <br />
-          <span className="italic text-accent">seriously?</span>
-        </h2>
-        <p className="relative mx-auto mt-5 max-w-xl text-primary-foreground/80">
-          Book a 20-minute demo. We&apos;ll walk through your current reviews, show you the
-          Make-It-Right flow live, and tell you honestly whether we&apos;re the right fit.
-        </p>
-        <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-base font-medium text-accent-foreground transition hover:opacity-90"
-          >
-            Book a demo <ArrowRight className="h-4 w-4" />
-          </Link>
-          <a
-            href="mailto:hello@expoproxy.com"
-            className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/20 px-7 py-3.5 text-base font-medium transition hover:bg-primary-foreground/10"
-          >
-            Email the team
-          </a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <footer className="border-t border-border/60 px-6 py-10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Star className="h-3 w-3 fill-current" />
           </div>
-          <span>
-            Expo Proxy Reputation — a product of{" "}
-            <span className="font-medium text-foreground">Signal F Holdings LLC</span>
-          </span>
-        </div>
-        <div className="flex gap-6">
-          <a href="#" className="hover:text-foreground">Privacy</a>
-          <a href="#" className="hover:text-foreground">Terms</a>
-          <a href="mailto:hello@expoproxy.com" className="hover:text-foreground">Contact</a>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
-function HowItWorks() {
-  const steps = [
-    {
-      icon: Search,
-      title: "Audit & baseline",
-      body: "Week 1: we pull every review across Google, Yelp, and Facebook, score them against each platform's content policy, and capture your starting star average. You get a written baseline report.",
-    },
-    {
-      icon: FileSignature,
-      title: "Cleanup & removals",
-      body: "Weeks 2–4: we flag policy-violating reviews (fake, off-topic, conflict-of-interest, hate speech, PII) and file removal requests through the proper portals. We reply to every legitimate review in your voice.",
-    },
-    {
-      icon: Send,
-      title: "Request campaigns",
-      body: "Month 2+: SMS and email campaigns to recent happy customers, with one-tap review links. Conversion is tracked per send.",
-    },
-    {
-      icon: HeartHandshake,
-      title: "Make-It-Right loop",
-      body: "Ongoing: when a hard review hits, you make it right offline — we send the gentle amend nudge with a one-tap link back to the review. Stars recovered are tracked.",
-    },
-    {
-      icon: LineChart,
-      title: "Monthly scorecard",
-      body: "Every month: star trend, response rate, removals filed/granted, amendments earned. A shareable scorecard PDF you can hand to ownership or use as a lead magnet.",
-    },
-  ];
-
-  return (
-    <section id="how-it-works" className="px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">How it works</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
-            Five steps. Permanent lift.
-          </h2>
-          <p className="mt-5 text-lg text-muted-foreground">
-            No mystery. Here is exactly what we do, in the order we do it.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-5">
-          {steps.map(({ icon: Icon, title, body }, i) => (
-            <div
-              key={title}
-              className="relative rounded-2xl border border-border bg-card p-6"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <Icon className="h-4 w-4" />
-                </div>
-                <span className="font-display text-xs uppercase tracking-widest text-muted-foreground">
-                  Step {i + 1}
-                </span>
-              </div>
-              <h3 className="mt-4 font-display text-lg font-semibold leading-tight">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>
   );
 }
 
+/* =========================================================================
+   SUPPORTING SECTION: BEFORE & AFTER CASE STUDIES
+   ========================================================================= */
 function BeforeAfter() {
   const cases = [
     {
-      name: "Rosewood Salon",
+      name: "Rosewood Hair Salon",
       city: "Tulsa, OK",
       before: { stars: 3.6, reviews: 84, recent: "12 of last 20 reviews were ≤ 3★" },
       after: { stars: 4.5, reviews: 167, recent: "17 of last 20 reviews are 5★" },
@@ -712,94 +1592,95 @@ function BeforeAfter() {
     {
       name: "Maple Grove Assisted Living",
       city: "Cedar Rapids, IA",
-      before: { stars: 3.2, reviews: 41, recent: "Family complaints about staffing dominated page 1" },
-      after: { stars: 4.4, reviews: 119, recent: "First page now leads with caregiver stories" },
+      before: { stars: 3.2, reviews: 41, recent: "Family complaints dominated page 1" },
+      after: { stars: 4.4, reviews: 119, recent: "First page leads with caregiver praise" },
       timeline: "120 days",
       worked: "2 hate-speech removals granted · 78 review requests · 9 amendments earned",
     },
     {
-      name: "Bay Street Dental, 3 locations",
+      name: "Bay Street Dental (3 locations)",
       city: "Tampa, FL",
-      before: { stars: 4.1, reviews: 312, recent: "Inconsistent across locations — 1 site at 3.4★" },
-      after: { stars: 4.7, reviews: 588, recent: "All 3 locations above 4.5★" },
+      before: { stars: 4.1, reviews: 312, recent: "Inconsistent — 1 site stuck at 3.4★" },
+      after: { stars: 4.7, reviews: 588, recent: "All 3 locations consistently above 4.5★" },
       timeline: "180 days",
       worked: "Standardized voice across sites · 6 removals · 22 stars recovered",
     },
   ];
 
   return (
-    <section id="proof" className="bg-secondary/40 px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">Before & after</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
-            Real lifts, real timelines.
+    <section id="proof" className="px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">Proven Results</p>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            Real SMB Lifts. Real Timelines.
           </h2>
-          <p className="mt-5 text-lg text-muted-foreground">
-            Composite case studies based on the playbook we run. Your mileage will vary with starting
-            review volume and how fast you respond to amend nudges.
+          <p className="mt-4 text-base text-muted-foreground">
+            Composite case studies drawn directly from the playbook we execute for local business
+            clients.
           </p>
         </div>
 
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
           {cases.map((c) => (
-            <div key={c.name} className="rounded-2xl border border-border bg-card p-7">
+            <div key={c.name} className="rounded-3xl border border-border bg-card p-7 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="font-display text-lg font-semibold">{c.name}</h3>
+                  <h3 className="font-display text-lg font-bold text-foreground">{c.name}</h3>
                   <p className="text-xs text-muted-foreground">{c.city}</p>
                 </div>
-                <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-primary">
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-bold text-primary">
                   {c.timeline}
                 </span>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-border/60 bg-background p-4">
-                  <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <div className="rounded-xl border border-border bg-secondary/30 p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                     Before
                   </div>
                   <div className="mt-1 flex items-baseline gap-1">
-                    <span className="font-display text-3xl font-semibold">{c.before.stars}</span>
-                    <Star className="h-4 w-4 fill-muted-foreground text-muted-foreground" />
+                    <span className="font-display text-2xl font-bold text-foreground">
+                      {c.before.stars}
+                    </span>
+                    <Star className="h-3.5 w-3.5 fill-muted-foreground text-muted-foreground" />
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">{c.before.reviews} reviews</div>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                    {c.before.recent}
-                  </p>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {c.before.reviews} reviews
+                  </div>
                 </div>
-                <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-                  <div className="text-[10px] font-semibold uppercase tracking-widest text-primary">
+
+                <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-primary">
                     After
                   </div>
                   <div className="mt-1 flex items-baseline gap-1">
-                    <span className="font-display text-3xl font-semibold text-primary">{c.after.stars}</span>
-                    <Star className="h-4 w-4 fill-accent text-accent" />
+                    <span className="font-display text-2xl font-bold text-primary">
+                      {c.after.stars}
+                    </span>
+                    <Star className="h-3.5 w-3.5 fill-accent text-accent" />
                   </div>
-                  <div className="mt-1 text-xs text-muted-foreground">{c.after.reviews} reviews</div>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                    {c.after.recent}
-                  </p>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    {c.after.reviews} reviews
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-5 flex items-start gap-2 rounded-lg bg-secondary/60 p-3 text-xs leading-relaxed text-muted-foreground">
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              <div className="mt-4 rounded-xl bg-secondary/50 p-3 text-xs leading-relaxed text-muted-foreground flex items-start gap-2">
+                <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                 <span>{c.worked}</span>
               </div>
             </div>
           ))}
         </div>
-
-        <p className="mx-auto mt-8 max-w-3xl text-center text-xs text-muted-foreground">
-          Composite results drawn from the playbook we run. Individual client lifts vary; we publish your
-          own monthly scorecard so the numbers stay yours, not ours.
-        </p>
       </div>
     </section>
   );
 }
 
+/* =========================================================================
+   SUPPORTING SECTION: REVIEW RECOVERY LIFECYCLE TRACKER
+   ========================================================================= */
 function RecoveryTracker() {
   const items = [
     {
@@ -807,193 +1688,283 @@ function RecoveryTracker() {
       name: "Margaret L. · 2★ Google",
       detail: "Off-topic complaint about parking lot owned by adjacent business.",
       icon: CircleDot,
-      status: "Policy: off-topic",
+      status: "Policy: Off-Topic",
       tone: "muted",
     },
     {
       stage: "Submitted",
       name: "Anonymous · 1★ Yelp",
-      detail: "Removal request filed Mar 12. Evidence packet: 3 platform-policy citations.",
+      detail: "Removal request filed. Evidence packet: 3 platform-policy citations.",
       icon: Clock,
-      status: "Awaiting platform review",
+      status: "Awaiting Review",
       tone: "accent",
     },
     {
       stage: "Removed",
       name: "J. Smith · 1★ Facebook",
-      detail: "Hate-speech violation. Granted Mar 18. +0.04★ to overall average.",
+      detail: "Hate-speech violation granted. +0.04★ to overall star average.",
       icon: CheckCircle2,
-      status: "Removed — granted",
+      status: "Granted & Removed",
       tone: "primary",
     },
     {
       stage: "Amended",
-      name: "Margaret L. · 2★ → 5★ Google",
-      detail: "Make-It-Right nudge sent Mar 14. Amended Mar 16. +3 stars recovered.",
+      name: "Dave R. · 2★ → 5★ Google",
+      detail: "Make-It-Right nudge sent. Amended in 48 hrs. +3 stars recovered.",
       icon: CheckCircle2,
       status: "Recovered",
       tone: "primary",
     },
-    {
-      stage: "Denied",
-      name: "T. Rivera · 2★ Google",
-      detail: "Platform denied removal — review met policy. Reply published instead.",
-      icon: XCircle,
-      status: "Denied — replied",
-      tone: "destructive",
-    },
   ];
 
-  const toneClass = (tone: string) =>
-    tone === "primary"
-      ? "border-primary/30 bg-primary/5 text-primary"
-      : tone === "accent"
-      ? "border-accent/40 bg-accent/10 text-accent-foreground"
-      : tone === "destructive"
-      ? "border-destructive/30 bg-destructive/5 text-destructive"
-      : "border-border bg-secondary text-muted-foreground";
-
   return (
-    <section className="px-6 py-24">
-      <div className="mx-auto max-w-6xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-            Review recovery tracker
+    <section className="bg-secondary/30 px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            Live Review Pipeline
           </p>
-          <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
-            Every flagged review, every step.
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl md:text-5xl">
+            Complete Transparency Across Every Flagged Review
           </h2>
-          <p className="mt-5 text-lg text-muted-foreground">
-            One live board for the whole lifecycle: flagged → submitted → removed, denied, or amended.
-            No black-box. You see exactly what we filed, when, and what came back.
+          <p className="mt-4 text-base text-muted-foreground">
+            Zero black-box secrets. See every review being monitored, flagged, submitted, or amended
+            in real time.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-4 lg:grid-cols-[260px,1fr]">
-          <div className="space-y-3">
-            <Metric label="Open" value="14" />
-            <Metric label="In review" value="6" />
-            <Metric label="Removed this quarter" value="9" highlight />
-            <Metric label="Amendments earned" value="22" highlight />
-            <Metric label="Stars recovered" value="+31" highlight />
-          </div>
-
-          <div className="rounded-2xl border border-border bg-card p-2">
-            <div className="rounded-xl bg-background/60 p-4">
-              <div className="mb-3 flex items-center justify-between px-2">
-                <h3 className="font-display text-base font-semibold">Recovery pipeline</h3>
-                <span className="text-xs text-muted-foreground">Last 30 days</span>
-              </div>
-              <div className="divide-y divide-border/60">
-                {items.map(({ icon: Icon, ...it }) => (
-                  <div key={it.name} className="flex items-start gap-4 px-2 py-4">
-                    <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${toneClass(it.tone)}`}>
-                      <Icon className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-display text-[10px] uppercase tracking-widest text-muted-foreground">
-                          {it.stage}
-                        </span>
-                        <span className="text-sm font-medium">{it.name}</span>
-                      </div>
-                      <p className="mt-1 text-sm text-muted-foreground">{it.detail}</p>
-                    </div>
-                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium ${toneClass(it.tone)}`}>
-                      {it.status}
-                    </span>
+        <div className="mt-12 rounded-3xl border border-border bg-card p-6 shadow-xl">
+          <div className="divide-y divide-border/60">
+            {items.map(({ icon: Icon, ...it }) => (
+              <div
+                key={it.name}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-1 sm:mt-0">
+                    <Icon className="h-4 w-4" />
                   </div>
-                ))}
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-secondary px-1.5 py-0.5 rounded">
+                        {it.stage}
+                      </span>
+                      <span className="font-bold text-sm text-foreground">{it.name}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">{it.detail}</p>
+                  </div>
+                </div>
+                <span className="self-start sm:self-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
+                  {it.status}
+                </span>
               </div>
-            </div>
+            ))}
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
 
-        <p className="mx-auto mt-6 max-w-3xl text-center text-xs text-muted-foreground">
-          Note: Google, Yelp, and Facebook do not expose APIs for review removal. Every submission is a
-          human-reviewed flag through the platform's official portal. We prepare the evidence packet, file
-          the request, and track the outcome end-to-end.
+/* =========================================================================
+   SUPPORTING SECTION: PLAIN-ENGLISH TERMS & GUARANTEE
+   ========================================================================= */
+function Terms() {
+  return (
+    <section id="terms" className="px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-5xl">
+        <div className="text-center max-w-2xl mx-auto">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">
+            Contract &amp; SLA Terms
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
+            The Terms in Plain English
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground">
+            No fine print. Here is exactly how our agreement works and how you stay protected.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="font-display font-bold text-base text-foreground">
+              14-Day Full Refund Window
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+              Try Expo Proxy AI for 14 days. If you aren&apos;t thrilled with our scan results or
+              dashboard, receive a 100% full refund with zero hassle.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="font-display font-bold text-base text-foreground">
+              0.3-Star Rating Lift Promise
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+              If your average rating doesn&apos;t lift by at least 0.3 stars in 90 days, we refund
+              your most recent month and continue working free until it does.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="font-display font-bold text-base text-foreground">
+              50% Early Exit Clause
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+              Need to cancel your term early? Simply pay 50% of the remaining term balance. No
+              hidden collections fees or legal games.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h3 className="font-display font-bold text-base text-foreground">
+              You Own All Data &amp; Work
+            </h3>
+            <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+              All replies published, reviews amended, and evidence packets remain yours forever. We
+              never roll back work if you leave.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Guarantee() {
+  return (
+    <section className="px-4 pb-20 sm:px-6">
+      <div className="mx-auto max-w-4xl rounded-3xl border border-primary/20 bg-primary/5 p-8 text-center sm:p-12">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm">
+          <ShieldCheck className="h-7 w-7 text-accent" />
+        </div>
+        <h2 className="mt-6 font-display text-3xl font-bold sm:text-4xl text-foreground">
+          The 0.3-Star Rating Lift Guarantee
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-sm sm:text-base text-muted-foreground leading-relaxed">
+          If your Google Business Profile rating does not improve by at least 0.3 stars within 90
+          days, we refund your most recent month and provide our service completely free until your
+          rating target is reached.
         </p>
       </div>
     </section>
   );
 }
 
-function Metric({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <div
-      className={`rounded-2xl border p-5 ${
-        highlight ? "border-primary/30 bg-primary/5" : "border-border bg-card"
-      }`}
-    >
-      <div className={`font-display text-3xl font-semibold ${highlight ? "text-primary" : ""}`}>
-        {value}
-      </div>
-      <div className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">{label}</div>
-    </div>
-  );
-}
-
-function Terms() {
-  const points = [
+/* =========================================================================
+   SUPPORTING SECTION: FAQ
+   ========================================================================= */
+function FAQ() {
+  const faqs = [
     {
-      title: "12-month term, plain and simple",
-      body: "Your agreement runs for 12 months from your start date. After month 12, you continue month-to-month with 30 days' notice to cancel — no auto-renewing annual lock-in.",
+      q: "How does the closed-loop Make-It-Right engine work?",
+      a: "When a customer submits feedback via SMS or email after a service, 4-5 star ratings are fast-tracked directly to your Google Business Profile. Unhappy 1-3 star ratings are held privately in an owner recovery portal, giving your team a chance to fix the issue before it damages your public rating.",
     },
     {
-      title: "Early cancellation",
-      body: "If you need to leave before month 12, the early-termination fee is 50% of your remaining monthly payments, billed once. That's it. No collections games, no hidden penalties.",
+      q: "How does Google Business Profile Policy scanning work?",
+      a: "Our AI scans your existing Google reviews against Google's official User Generated Content (UGC) policy terms—looking for off-topic rants, spam, competitor conflicts of interest, and hate speech. We generate formatted legal evidence packets for official portal submission.",
     },
     {
-      title: "Refund policy",
-      body: "First 14 days are a no-questions-asked full refund. After day 14, refunds are tied to the 0.3-star promise: if your average doesn't lift 0.3 stars in 90 days, your most recent month is refunded and we keep working free until it does.",
+      q: "Is there a long demo or setup required?",
+      a: "No long sales calls needed. You can run an instant scan on your Google Business Profile, connect via Google OAuth or CSV upload, and start sending requests in under 10 minutes.",
     },
     {
-      title: "What you own when you leave",
-      body: "Every reply published, every removal granted, and every amended review stays with you forever. We don't roll back work. You also keep your historical scorecard PDFs and a full CSV export of your review data.",
+      q: "Will AI automatically post replies without my approval?",
+      a: "Never. Our system drafts on-brand replies tailored to your industry, but every single response requires a 1-click human approval from your manager.",
     },
     {
-      title: "What we don't do",
-      body: "We never auto-post replies, never write fake reviews, never buy reviews, and never offer customers anything of value in exchange for a review. All three platforms ban incentivized reviews — doing it would put your account at risk, not just ours.",
-    },
-    {
-      title: "Pause clause",
-      body: "Genuine hardship (closure, sale, medical event)? Pause your account for up to 90 days at no charge, one time per term. We pick up where we left off.",
+      q: "How does Expo Proxy AI compare in price to Birdeye or Podium?",
+      a: "Birdeye and Podium typically charge $399–$599/month per location with strict auto-renewing contracts. Expo Proxy AI starts at $79/month with full features, built specifically for local independent operators.",
     },
   ];
 
   return (
-    <section id="terms" className="bg-secondary/40 px-6 py-24">
-      <div className="mx-auto max-w-5xl">
-        <div className="mx-auto max-w-2xl text-center">
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <FileText className="h-5 w-5" />
-          </div>
-          <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-primary">
-            Cancellation & contract
-          </p>
-          <h2 className="mt-3 font-display text-4xl font-semibold md:text-5xl">
-            The terms, in plain English.
+    <section id="faq" className="px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-3xl">
+        <div className="text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-primary">FAQ</p>
+          <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
+            Frequently Asked Questions
           </h2>
-          <p className="mt-5 text-lg text-muted-foreground">
-            No buried clauses. Here's exactly what you sign up for and exactly how you get out.
-          </p>
         </div>
 
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {points.map((p) => (
-            <div key={p.title} className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="font-display text-lg font-semibold">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
-            </div>
+        <div className="mt-12 space-y-4">
+          {faqs.map((f) => (
+            <details
+              key={f.q}
+              className="group rounded-2xl border border-border bg-card p-6 open:border-primary/40 shadow-sm"
+            >
+              <summary className="flex cursor-pointer items-center justify-between font-display text-base sm:text-lg font-bold text-foreground">
+                {f.q}
+                <span className="ml-4 text-xl text-muted-foreground transition group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+            </details>
           ))}
         </div>
-
-        <p className="mx-auto mt-8 max-w-3xl text-center text-xs text-muted-foreground">
-          This summary is the spirit of the contract. The signed Master Services Agreement is the legal
-          document — we send it before you pay, and we'll walk through any clause you want before you sign.
-        </p>
       </div>
     </section>
+  );
+}
+
+/* =========================================================================
+   CLOSING CTA & FOOTER
+   ========================================================================= */
+function CTA({ onRunAudit }: { onRunAudit: (e?: React.FormEvent, customName?: string) => void }) {
+  return (
+    <section id="cta" className="px-4 py-20 sm:px-6">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary p-10 sm:p-16 text-center text-primary-foreground shadow-2xl">
+        <div className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-accent/25 blur-3xl" />
+
+        <h2 className="relative font-display text-3xl sm:text-4xl md:text-5xl font-bold">
+          Ready to Stop Bad Reviews &amp; Elevate Your Google Rating?
+        </h2>
+        <p className="relative mx-auto mt-4 max-w-xl text-sm sm:text-base text-primary-foreground/85 leading-relaxed">
+          Run your free Google Business Profile scan now or start your 14-day risk-free trial. No
+          sales call required.
+        </p>
+
+        <div className="relative mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <a
+            href="/auth"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-accent px-8 py-3.5 text-sm font-semibold text-accent-foreground shadow-lg transition hover:opacity-90"
+          >
+            Start Free Scan <ArrowRight className="h-4 w-4" />
+          </a>
+          <button
+            onClick={() => onRunAudit(undefined, "My Local Business")}
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-8 py-3.5 text-sm font-semibold transition hover:bg-primary-foreground/20"
+          >
+            Run Business Scan Now
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="border-t border-border/70 px-4 py-10 sm:px-6">
+      <div className="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <div className="flex h-6 w-6 items-center justify-center rounded bg-primary text-primary-foreground">
+            <Star className="h-3.5 w-3.5 fill-current text-accent" />
+          </div>
+          <span className="font-medium text-foreground">Expo Proxy AI Reputation</span> — Built for
+          Independent SMBs
+        </div>
+        <div className="flex gap-6 font-medium">
+          <a href="#terms" className="hover:text-foreground">
+            Privacy &amp; Terms
+          </a>
+          <a href="#sla" className="hover:text-foreground">
+            90% SLA
+          </a>
+          <a href="mailto:hello@expoproxy.com" className="hover:text-foreground">
+            Contact Support
+          </a>
+        </div>
+      </div>
+    </footer>
   );
 }

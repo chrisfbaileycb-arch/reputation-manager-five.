@@ -47,21 +47,24 @@ Do NOT invent violations. Be conservative — only flag clear policy issues.`;
 
   const user = `Platform: ${platform}\nReview:\n"""${body}"""`;
 
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
+  const res = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gemini-3-flash-preview",
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+      }),
     },
-    body: JSON.stringify({
-      model: "gemini-3-flash-preview",
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: user },
-      ],
-    }),
-  });
+  );
 
   if (!res.ok) {
     const text = await res.text().catch(() => "");
@@ -115,7 +118,9 @@ export const ingestReviews = createServerFn({ method: "POST" })
       .select("brand_voice, signature, auto_post_min_rating, auto_post_delay_minutes, enabled")
       .eq("organization_id", loc.organization_id)
       .maybeSingle();
-    const brandVoice = policy?.brand_voice ?? "Warm, professional, concise. Thank the reviewer by first name when given. Never argue.";
+    const brandVoice =
+      policy?.brand_voice ??
+      "Warm, professional, concise. Thank the reviewer by first name when given. Never argue.";
     const signature = policy?.signature ?? null;
     const autoMin = policy?.auto_post_min_rating ?? 4;
     const delay = policy?.auto_post_delay_minutes ?? 15;
@@ -195,9 +200,7 @@ export const ingestReviews = createServerFn({ method: "POST" })
           : autoEligible
             ? "auto_approved"
             : "pending_approval";
-        const scheduled = autoEligible
-          ? new Date(Date.now() + delay * 60_000).toISOString()
-          : null;
+        const scheduled = autoEligible ? new Date(Date.now() + delay * 60_000).toISOString() : null;
         const { error: dErr } = await supabase.from("response_drafts").insert({
           review_id: review.id,
           organization_id: loc.organization_id,
@@ -232,17 +235,20 @@ Rules:
 - Never include the platform name, never mention competitors, never include URLs.
 Return ONLY the reply text, no quotes, no preamble.`;
   const usr = `Brand voice:\n${args.brandVoice}\n\nReview (${args.review.platform}, ${args.review.rating ?? "?"}★, by ${args.review.author_name ?? "Anonymous"}):\n"""${args.review.body}"""`;
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-    method: "POST",
-    headers: { "content-type": "application/json", Authorization: `Bearer ${args.apiKey}` },
-    body: JSON.stringify({
-      model: "gemini-3-flash-preview",
-      messages: [
-        { role: "system", content: sys },
-        { role: "user", content: usr },
-      ],
-    }),
-  });
+  const res = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", Authorization: `Bearer ${args.apiKey}` },
+      body: JSON.stringify({
+        model: "gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: sys },
+          { role: "user", content: usr },
+        ],
+      }),
+    },
+  );
   if (!res.ok) throw new Error(`Gemini API ${res.status}`);
   const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   let body = (j.choices?.[0]?.message?.content ?? "").trim();

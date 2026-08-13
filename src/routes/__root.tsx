@@ -74,13 +74,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Expo Proxy Reputation" },
-      { name: "description", content: "AI-powered reputation management for SMBs, senior care, and multi-location brands." },
-      { name: "author", content: "Signal F Holdings LLC" },
-      { property: "og:title", content: "Expo Proxy Reputation" },
-      { property: "og:description", content: "AI-powered reputation management for SMBs, senior care, and multi-location brands." },
+      { title: "Reputation Manager" },
+      {
+        name: "description",
+        content:
+          "AI-powered reputation management for SMBs, senior care, and multi-location brands.",
+      },
+      { property: "og:title", content: "Reputation Manager" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       {
@@ -114,7 +115,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster />
     </QueryClientProvider>

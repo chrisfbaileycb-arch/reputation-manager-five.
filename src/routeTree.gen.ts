@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardApprovalsRouteImport } from './routes/dashboard.approvals'
+import { Route as DashboardCommunityRouteImport } from './routes/dashboard.community'
 import { Route as DashboardConnectionsRouteImport } from './routes/dashboard.connections'
 import { Route as DashboardCustomersImportRouteImport } from './routes/dashboard.customers-import'
 import { Route as DashboardInboxRouteImport } from './routes/dashboard.inbox'
@@ -52,6 +53,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const DashboardApprovalsRoute = DashboardApprovalsRouteImport.update({
   id: '/approvals',
   path: '/approvals',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardCommunityRoute = DashboardCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardConnectionsRoute = DashboardConnectionsRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/dashboard/approvals': typeof DashboardApprovalsRoute
+  '/dashboard/community': typeof DashboardCommunityRoute
   '/dashboard/connections': typeof DashboardConnectionsRoute
   '/dashboard/customers-import': typeof DashboardCustomersImportRoute
   '/dashboard/inbox': typeof DashboardInboxRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard/approvals': typeof DashboardApprovalsRoute
+  '/dashboard/community': typeof DashboardCommunityRoute
   '/dashboard/connections': typeof DashboardConnectionsRoute
   '/dashboard/customers-import': typeof DashboardCustomersImportRoute
   '/dashboard/inbox': typeof DashboardInboxRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/dashboard/approvals': typeof DashboardApprovalsRoute
+  '/dashboard/community': typeof DashboardCommunityRoute
   '/dashboard/connections': typeof DashboardConnectionsRoute
   '/dashboard/customers-import': typeof DashboardCustomersImportRoute
   '/dashboard/inbox': typeof DashboardInboxRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/dashboard/approvals'
+    | '/dashboard/community'
     | '/dashboard/connections'
     | '/dashboard/customers-import'
     | '/dashboard/inbox'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/dashboard/approvals'
+    | '/dashboard/community'
     | '/dashboard/connections'
     | '/dashboard/customers-import'
     | '/dashboard/inbox'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/dashboard/approvals'
+    | '/dashboard/community'
     | '/dashboard/connections'
     | '/dashboard/customers-import'
     | '/dashboard/inbox'
@@ -304,6 +316,13 @@ declare module '@tanstack/react-router' {
       path: '/approvals'
       fullPath: '/dashboard/approvals'
       preLoaderRoute: typeof DashboardApprovalsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/community': {
+      id: '/dashboard/community'
+      path: '/community'
+      fullPath: '/dashboard/community'
+      preLoaderRoute: typeof DashboardCommunityRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/connections': {
@@ -409,6 +428,7 @@ declare module '@tanstack/react-router' {
 
 interface DashboardRouteChildren {
   DashboardApprovalsRoute: typeof DashboardApprovalsRoute
+  DashboardCommunityRoute: typeof DashboardCommunityRoute
   DashboardConnectionsRoute: typeof DashboardConnectionsRoute
   DashboardCustomersImportRoute: typeof DashboardCustomersImportRoute
   DashboardInboxRoute: typeof DashboardInboxRoute
@@ -421,6 +441,7 @@ interface DashboardRouteChildren {
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardApprovalsRoute: DashboardApprovalsRoute,
+  DashboardCommunityRoute: DashboardCommunityRoute,
   DashboardConnectionsRoute: DashboardConnectionsRoute,
   DashboardCustomersImportRoute: DashboardCustomersImportRoute,
   DashboardInboxRoute: DashboardInboxRoute,

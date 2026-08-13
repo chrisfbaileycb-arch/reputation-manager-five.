@@ -37,12 +37,7 @@ export const Route = createFileRoute("/dashboard/removals")({
 });
 
 type RemovalStatus =
-  | "draft"
-  | "submitted"
-  | "under_review"
-  | "removed"
-  | "denied"
-  | "appeal_pending";
+  "draft" | "submitted" | "under_review" | "removed" | "denied" | "appeal_pending";
 
 type Violation = {
   id: string;
@@ -94,17 +89,15 @@ const PORTAL_URLS: Record<string, string> = {
   facebook: "https://www.facebook.com/help/contact/265248493786350",
 };
 
-const STATUS_META: Record<
-  RemovalStatus,
-  { label: string; tone: string; icon: typeof CircleDot }
-> = {
-  draft: { label: "Draft", tone: "muted", icon: FileSignature },
-  submitted: { label: "Submitted", tone: "accent", icon: Clock },
-  under_review: { label: "Under review", tone: "accent", icon: Clock },
-  appeal_pending: { label: "Appeal pending", tone: "accent", icon: Clock },
-  removed: { label: "Removed", tone: "primary", icon: CheckCircle2 },
-  denied: { label: "Denied", tone: "destructive", icon: XCircle },
-};
+const STATUS_META: Record<RemovalStatus, { label: string; tone: string; icon: typeof CircleDot }> =
+  {
+    draft: { label: "Draft", tone: "muted", icon: FileSignature },
+    submitted: { label: "Submitted", tone: "accent", icon: Clock },
+    under_review: { label: "Under review", tone: "accent", icon: Clock },
+    appeal_pending: { label: "Appeal pending", tone: "accent", icon: Clock },
+    removed: { label: "Removed", tone: "primary", icon: CheckCircle2 },
+    denied: { label: "Denied", tone: "destructive", icon: XCircle },
+  };
 
 function toneClass(tone: string) {
   switch (tone) {
@@ -132,10 +125,7 @@ function RemovalsPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("organization_id")
-      .limit(1);
+    const { data: roles } = await supabase.from("user_roles").select("organization_id").limit(1);
     const org = roles?.[0]?.organization_id ?? null;
     setOrgId(org);
     if (!org) {
@@ -145,17 +135,13 @@ function RemovalsPage() {
     const [{ data: vs }, { data: rs }] = await Promise.all([
       supabase
         .from("policy_violations")
-        .select(
-          "*, review:reviews(id, author_name, rating, body, platform, source_url, posted_at)"
-        )
+        .select("*, review:reviews(id, author_name, rating, body, platform, source_url, posted_at)")
         .eq("organization_id", org)
         .eq("dismissed", false)
         .order("detected_at", { ascending: false }),
       supabase
         .from("removal_requests")
-        .select(
-          "*, review:reviews(id, author_name, rating, body, platform, source_url, posted_at)"
-        )
+        .select("*, review:reviews(id, author_name, rating, body, platform, source_url, posted_at)")
         .eq("organization_id", org)
         .order("created_at", { ascending: false }),
     ]);
@@ -167,7 +153,7 @@ function RemovalsPage() {
       ((vs ?? []) as any[]).map((v) => ({
         ...v,
         removal: removalsByViolation.get(v.id) ?? null,
-      })) as Violation[]
+      })) as Violation[],
     );
     setRemovals((rs ?? []) as Removal[]);
     setLoading(false);
@@ -181,9 +167,7 @@ function RemovalsPage() {
     const open = violations.filter((v) => !v.removal).length;
     const inReview = removals.filter(
       (r) =>
-        r.status === "submitted" ||
-        r.status === "under_review" ||
-        r.status === "appeal_pending"
+        r.status === "submitted" || r.status === "under_review" || r.status === "appeal_pending",
     ).length;
     const removed = removals.filter((r) => r.status === "removed").length;
     const denied = removals.filter((r) => r.status === "denied").length;
@@ -264,7 +248,11 @@ function RemovalsPage() {
                   removal={r}
                   onEdit={() => setEditing({ mode: "update", removal: r })}
                   onStatus={async (status) => {
-                    const patch: { status: RemovalStatus; submitted_at?: string; responded_at?: string } = { status };
+                    const patch: {
+                      status: RemovalStatus;
+                      submitted_at?: string;
+                      responded_at?: string;
+                    } = { status };
                     if (status === "submitted" && !r.submitted_at) {
                       patch.submitted_at = new Date().toISOString();
                     }
@@ -313,14 +301,10 @@ function Metric({
 }) {
   return (
     <Card className={`p-5 ${highlight ? "border-primary/30 bg-primary/5" : ""}`}>
-      <div
-        className={`font-display text-3xl font-semibold ${highlight ? "text-primary" : ""}`}
-      >
+      <div className={`font-display text-3xl font-semibold ${highlight ? "text-primary" : ""}`}>
         {value}
       </div>
-      <div className="text-xs uppercase tracking-widest text-muted-foreground mt-1">
-        {label}
-      </div>
+      <div className="text-xs uppercase tracking-widest text-muted-foreground mt-1">{label}</div>
     </Card>
   );
 }
@@ -334,9 +318,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 function EmptyRow({ text }: { text: string }) {
-  return (
-    <Card className="p-6 text-sm text-muted-foreground border-dashed mb-10">{text}</Card>
-  );
+  return <Card className="p-6 text-sm text-muted-foreground border-dashed mb-10">{text}</Card>;
 }
 
 function ReviewSummary({ review, platform }: { review?: ReviewLite | null; platform: string }) {
@@ -346,17 +328,13 @@ function ReviewSummary({ review, platform }: { review?: ReviewLite | null; platf
   return (
     <div className="min-w-0">
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm font-medium truncate">
-          {review.author_name ?? "Anonymous"}
-        </span>
+        <span className="text-sm font-medium truncate">{review.author_name ?? "Anonymous"}</span>
         <span className="flex items-center gap-0.5">
           {Array.from({ length: 5 }).map((_, i) => (
             <Star
               key={i}
               className={`w-3 h-3 ${
-                review.rating && i < review.rating
-                  ? "fill-accent text-accent"
-                  : "text-border"
+                review.rating && i < review.rating ? "fill-accent text-accent" : "text-border"
               }`}
             />
           ))}
@@ -386,7 +364,7 @@ function ViolationRow({
       <div className="flex items-start gap-4">
         <div
           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${toneClass(
-            "muted"
+            "muted",
           )}`}
         >
           <ShieldAlert className="w-4 h-4" />
@@ -398,13 +376,14 @@ function ViolationRow({
             {" · "}
             <span className="uppercase tracking-wider">{violation.severity}</span>
             {violation.confidence != null && (
-              <> {" · "} {Math.round(Number(violation.confidence) * 100)}% confidence</>
+              <>
+                {" "}
+                {" · "} {Math.round(Number(violation.confidence) * 100)}% confidence
+              </>
             )}
           </div>
           {violation.ai_rationale && (
-            <p className="text-xs text-muted-foreground mt-1 italic">
-              {violation.ai_rationale}
-            </p>
+            <p className="text-xs text-muted-foreground mt-1 italic">{violation.ai_rationale}</p>
           )}
         </div>
         <div className="flex flex-col gap-2 shrink-0">
@@ -437,14 +416,16 @@ function RemovalRow({
       <div className="flex items-start gap-4">
         <div
           className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${toneClass(
-            meta.tone
+            meta.tone,
           )}`}
         >
           <Icon className="w-4 h-4" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${toneClass(meta.tone)}`}>
+            <span
+              className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${toneClass(meta.tone)}`}
+            >
               {meta.label}
             </span>
             <ReviewSummary review={removal.review} platform={removal.platform} />
@@ -458,9 +439,7 @@ function RemovalRow({
             </div>
           )}
           {removal.outcome_notes && (
-            <p className="text-xs text-muted-foreground mt-1 italic">
-              {removal.outcome_notes}
-            </p>
+            <p className="text-xs text-muted-foreground mt-1 italic">{removal.outcome_notes}</p>
           )}
         </div>
         <div className="flex flex-col items-end gap-2 shrink-0">
@@ -487,18 +466,10 @@ function RemovalRow({
               removal.status === "under_review" ||
               removal.status === "appeal_pending") && (
               <>
-                <Button
-                  size="sm"
-                  variant="default"
-                  onClick={() => onStatus("removed")}
-                >
+                <Button size="sm" variant="default" onClick={() => onStatus("removed")}>
                   Removed
                 </Button>
-                <Button
-                  size="sm"
-                  variant="destructive"
-                  onClick={() => onStatus("denied")}
-                >
+                <Button size="sm" variant="destructive" onClick={() => onStatus("denied")}>
                   Denied
                 </Button>
               </>
@@ -538,7 +509,7 @@ function EditorDialog({
     if (state.mode === "create" && state.violation) {
       const v = state.violation;
       setBody(
-        `Hello ${v.platform} Support team,\n\nWe are requesting removal of the review referenced below. It appears to violate the "${v.policy_title}" policy (${v.policy_code}).\n\nRationale: ${v.ai_rationale ?? "See review content."}\n\nPlease review and remove per platform guidelines. Thank you.`
+        `Hello ${v.platform} Support team,\n\nWe are requesting removal of the review referenced below. It appears to violate the "${v.policy_title}" policy (${v.policy_code}).\n\nRationale: ${v.ai_rationale ?? "See review content."}\n\nPlease review and remove per platform guidelines. Thank you.`,
       );
       setSubmissionUrl("");
       setOutcomeNotes("");

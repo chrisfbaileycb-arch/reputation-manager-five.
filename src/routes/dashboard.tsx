@@ -17,15 +17,12 @@ import {
   CreditCard,
   Menu,
   Users,
+  HeartHandshake,
 } from "lucide-react";
-
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
-    meta: [
-      { title: "Dashboard — Expo Proxy Reputation" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Dashboard — Expo Proxy Reputation" }, { name: "robots", content: "noindex" }],
   }),
   component: DashboardLayout,
 });
@@ -67,6 +64,7 @@ function DashboardLayout() {
   const nav = [
     { to: "/dashboard", label: "Overview", icon: BarChart3 },
     { to: "/dashboard/inbox", label: "Review Inbox", icon: Inbox },
+    { to: "/dashboard/community", label: "Community & Impact", icon: HeartHandshake },
     { to: "/dashboard/customers-import", label: "Import Customers", icon: Users },
     { to: "/dashboard/approvals", label: "Approval Queue", icon: CheckCircle2 },
     { to: "/dashboard/removals", label: "Removal Queue", icon: ShieldAlert },
@@ -98,7 +96,12 @@ function DashboardLayout() {
   const SidebarFooter = () => (
     <div className="p-3 border-t border-border/40">
       <div className="px-3 py-2 text-xs text-muted-foreground truncate">{email}</div>
-      <Button variant="ghost" size="sm" className="w-full justify-start min-h-11" onClick={handleSignOut}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-full justify-start min-h-11"
+        onClick={handleSignOut}
+      >
         <LogOut className="w-4 h-4 mr-2" aria-hidden="true" /> Sign out
       </Button>
     </div>
@@ -122,14 +125,23 @@ function DashboardLayout() {
         <header className="md:hidden sticky top-0 z-30 flex items-center gap-2 border-b border-border/40 bg-background/95 backdrop-blur px-3 h-14">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open navigation menu" className="min-h-11 min-w-11">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Open navigation menu"
+                className="min-h-11 min-w-11"
+              >
                 <Menu className="w-5 h-5" aria-hidden="true" />
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="p-0 w-72 flex flex-col">
               <SheetHeader className="px-6 py-5 border-b border-border/40 text-left">
                 <SheetTitle asChild>
-                  <Link to="/" className="font-display text-lg font-semibold" onClick={() => setMobileOpen(false)}>
+                  <Link
+                    to="/"
+                    className="font-display text-lg font-semibold"
+                    onClick={() => setMobileOpen(false)}
+                  >
                     Expo Proxy <span className="text-primary">Reputation</span>
                   </Link>
                 </SheetTitle>
