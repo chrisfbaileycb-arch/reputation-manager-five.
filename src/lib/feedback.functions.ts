@@ -86,10 +86,7 @@ export const submitFeedback = createServerFn({ method: "POST" })
     if (fbErr) throw new Error(fbErr.message);
 
     // Mark outreach message as completed so link isn't reused
-    await supabaseAdmin
-      .from("outreach_messages")
-      .update({ status: "completed" })
-      .eq("id", msg.id);
+    await supabaseAdmin.from("outreach_messages").update({ status: "completed" }).eq("id", msg.id);
 
     // 1-3★: create manager action item due next morning 8am local
     if (!isPromoter) {
@@ -104,12 +101,30 @@ export const submitFeedback = createServerFn({ method: "POST" })
         status: "open",
         due_at: due.toISOString(),
       });
+    } else {
+      // 4-5★: Queue Stage 2 Follow-Up Outreach for +24 hours later with Google Review Link & Discount Token
+      const in24h = new Date();
+      in24h.setHours(in24h.getHours() + 24);
+      const { newOutreachToken } = await import("@/lib/outreach.server");
+
+      await supabaseAdmin.from("outreach_messages").insert({
+        organization_id: msg.organization_id,
+        location_id: msg.location_id,
+        contact_id: msg.contact_id,
+        kind: "stage2_discount_google",
+        channel: "email",
+        status: "pending",
+        token: newOutreachToken(),
+        scheduled_for: in24h.toISOString(),
+      });
     }
 
     return {
       routed_to,
       review_url: isPromoter ? googleReviewUrl(loc?.google_place_id) : null,
       location_name: loc?.name ?? "our team",
+      discount_token: isPromoter ? "10% Off Next Meal / Visit" : null,
+      discount_code: isPromoter ? "THANKYOU10" : null,
     };
   });
 

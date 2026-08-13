@@ -4,7 +4,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Inbox, ShieldAlert, Star, TrendingUp, ArrowRight, CheckCircle2, Link2, Send, AlertCircle, RefreshCw, Loader2 } from "lucide-react";
+import {
+  Inbox,
+  ShieldAlert,
+  Star,
+  TrendingUp,
+  ArrowRight,
+  CheckCircle2,
+  Link2,
+  Send,
+  AlertCircle,
+  RefreshCw,
+  Loader2,
+} from "lucide-react";
 
 export const Route = createFileRoute("/dashboard/")({
   component: Overview,
@@ -71,9 +83,7 @@ function Overview() {
       const ratings = (reviewsAgg.data ?? [])
         .map((r) => r.rating)
         .filter((r): r is number => typeof r === "number");
-      const avg = ratings.length
-        ? ratings.reduce((a, b) => a + b, 0) / ratings.length
-        : null;
+      const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
       setStats({
         avgRating: avg,
         newReviews: newReviewsRes.count ?? 0,
@@ -125,9 +135,7 @@ function Overview() {
       <div className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-semibold">Overview</h1>
-          <p className="text-muted-foreground mt-1">
-            Your reputation at a glance.
-          </p>
+          <p className="text-muted-foreground mt-1">Your reputation at a glance.</p>
         </div>
         <Link to="/dashboard/removals">
           <Button variant="outline" size="sm">
@@ -147,11 +155,7 @@ function Overview() {
               <p className="text-sm text-muted-foreground mb-4">
                 {error}. This is usually a temporary network hiccup — try again in a moment.
               </p>
-              <Button
-                size="sm"
-                onClick={() => void loadStats(true)}
-                disabled={retrying}
-              >
+              <Button size="sm" onClick={() => void loadStats(true)} disabled={retrying}>
                 {retrying ? (
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />
                 ) : (
@@ -163,7 +167,10 @@ function Overview() {
           </div>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" aria-busy={loading}>
+        <div
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8"
+          aria-busy={loading}
+        >
           {cards.map(({ label, value, icon: Icon, hint }) => (
             <Card key={label} className="p-5">
               <div className="flex items-center justify-between mb-3">
@@ -186,12 +193,12 @@ function Overview() {
         </div>
       )}
 
-
       {!loading && !error && !hasOrg && (
         <Card className="p-8 text-center border-dashed">
           <h2 className="font-display text-xl font-semibold mb-2">No organization yet</h2>
           <p className="text-muted-foreground text-sm mb-4 max-w-md mx-auto">
-            Create your organization in the Review Inbox to start importing reviews and tracking removals.
+            Create your organization in the Review Inbox to start importing reviews and tracking
+            removals.
           </p>
           <Link to="/dashboard/inbox">
             <Button size="sm">
@@ -201,42 +208,50 @@ function Overview() {
         </Card>
       )}
 
-      {!loading && !error && hasOrg && stats.newReviews === 0 && stats.flaggedOpen === 0 && stats.removed === 0 && stats.avgRating == null && (
-        <Card className="p-8 border-dashed">
-          <div className="flex items-start gap-3 mb-5">
-            <TrendingUp className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-            <div>
-              <h2 className="font-display text-xl font-semibold">Your dashboard is ready — let's fill it in</h2>
-              <p className="text-muted-foreground text-sm mt-1">
-                A few quick steps and the metrics above will start telling your reputation story.
-              </p>
+      {!loading &&
+        !error &&
+        hasOrg &&
+        stats.newReviews === 0 &&
+        stats.flaggedOpen === 0 &&
+        stats.removed === 0 &&
+        stats.avgRating == null && (
+          <Card className="p-8 border-dashed">
+            <div className="flex items-start gap-3 mb-5">
+              <TrendingUp className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+              <div>
+                <h2 className="font-display text-xl font-semibold">
+                  Your dashboard is ready — let's fill it in
+                </h2>
+                <p className="text-muted-foreground text-sm mt-1">
+                  A few quick steps and the metrics above will start telling your reputation story.
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <NextStep
-              to="/dashboard/inbox"
-              icon={Inbox}
-              title="Import your first reviews"
-              body="Paste a single review or a JSON batch. The AI scanner flags anything that violates platform policy."
-              cta="Open Review Inbox"
-            />
-            <NextStep
-              to="/dashboard/connections"
-              icon={Link2}
-              title="Connect Google Business"
-              body="Link your GBP locations so approved replies auto-post — no copy/paste for 4★+ Google reviews."
-              cta="Manage connections"
-            />
-            <NextStep
-              to="/dashboard/campaigns"
-              icon={Send}
-              title="Launch a request campaign"
-              body="Send SMS or email review requests to recent customers to lift your rating."
-              cta="Set up campaign"
-            />
-          </div>
-        </Card>
-      )}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <NextStep
+                to="/dashboard/inbox"
+                icon={Inbox}
+                title="Import your first reviews"
+                body="Paste a single review or a JSON batch. The AI scanner flags anything that violates platform policy."
+                cta="Open Review Inbox"
+              />
+              <NextStep
+                to="/dashboard/connections"
+                icon={Link2}
+                title="Connect Google Business"
+                body="Link your GBP locations so approved replies auto-post — no copy/paste for 4★+ Google reviews."
+                cta="Manage connections"
+              />
+              <NextStep
+                to="/dashboard/campaigns"
+                icon={Send}
+                title="Launch a request campaign"
+                body="Send SMS or email review requests to recent customers to lift your rating."
+                cta="Set up campaign"
+              />
+            </div>
+          </Card>
+        )}
     </div>
   );
 }

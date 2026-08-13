@@ -43,6 +43,16 @@ type ReviewRow = {
 
 type Platform = "google" | "yelp" | "facebook" | "manual" | "other";
 
+// Client-side shape for bulk JSON import; the server re-validates with zod.
+type BulkReviewInput = {
+  author_name?: string | null;
+  rating?: number | null;
+  body: string;
+  platform?: Platform;
+  posted_at?: string | null;
+  source_url?: string | null;
+};
+
 function InboxPage() {
   const ingest = useServerFn(ingestReviews);
   const [locations, setLocations] = useState<Location[]>([]);
@@ -96,7 +106,7 @@ function InboxPage() {
       .order("posted_at", { ascending: false })
       .limit(50);
     setReviews(
-      (data ?? []).map((r: any) => ({
+      (data ?? []).map((r) => ({
         ...r,
         violations: r.policy_violations ?? [],
       })),
@@ -194,7 +204,7 @@ function InboxPage() {
     setSubmitting(true);
     try {
       const result = await ingest({
-        data: { location_id: locationId, reviews: parsed as any },
+        data: { location_id: locationId, reviews: parsed as BulkReviewInput[] },
       });
       toast.success(
         `Imported ${result.inserted} · flagged ${result.flagged}${result.errors.length ? ` · ${result.errors.length} errors` : ""}`,
@@ -254,10 +264,7 @@ function InboxPage() {
         <Card className="p-5 space-y-4">
           <div>
             <Label>Location name</Label>
-            <Input
-              value={newLocName}
-              onChange={(e) => setNewLocName(e.target.value)}
-            />
+            <Input value={newLocName} onChange={(e) => setNewLocName(e.target.value)} />
           </div>
           <Button
             onClick={async () => {
@@ -284,8 +291,8 @@ function InboxPage() {
       <div className="mb-6">
         <h1 className="font-display text-3xl font-semibold">Review Inbox</h1>
         <p className="text-muted-foreground mt-1 text-sm">
-          Paste or upload reviews. The AI policy scanner flags anything that
-          violates Google, Yelp, or Facebook review policies.
+          Paste or upload reviews. The AI policy scanner flags anything that violates Google, Yelp,
+          or Facebook review policies.
         </p>
       </div>
 
@@ -321,10 +328,14 @@ function InboxPage() {
               <div>
                 <Label>Rating</Label>
                 <Select value={rating} onValueChange={setRating}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <SelectItem key={n} value={String(n)}>{n} star{n === 1 ? "" : "s"}</SelectItem>
+                      <SelectItem key={n} value={String(n)}>
+                        {n} star{n === 1 ? "" : "s"}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -332,7 +343,9 @@ function InboxPage() {
               <div>
                 <Label>Platform</Label>
                 <Select value={platform} onValueChange={(v) => setPlatform(v as Platform)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="google">Google</SelectItem>
                     <SelectItem value="yelp">Yelp</SelectItem>
@@ -364,10 +377,10 @@ function InboxPage() {
 
           <TabsContent value="bulk" className="space-y-3 pt-4">
             <p className="text-xs text-muted-foreground">
-              Paste a JSON array. Each item supports: <code>author_name</code>,{" "}
-              <code>rating</code> (1-5), <code>body</code> (required),{" "}
-              <code>platform</code> (google/yelp/facebook/manual/other),{" "}
-              <code>posted_at</code>, <code>source_url</code>. Max 50 per batch.
+              Paste a JSON array. Each item supports: <code>author_name</code>, <code>rating</code>{" "}
+              (1-5), <code>body</code> (required), <code>platform</code>{" "}
+              (google/yelp/facebook/manual/other), <code>posted_at</code>, <code>source_url</code>.
+              Max 50 per batch.
             </p>
             <Textarea
               rows={10}
@@ -401,9 +414,7 @@ function InboxPage() {
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-medium text-sm">
-                    {r.author_name ?? "Anonymous"}
-                  </span>
+                  <span className="font-medium text-sm">{r.author_name ?? "Anonymous"}</span>
                   <Badge variant="outline" className="text-xs capitalize">
                     {r.platform}
                   </Badge>

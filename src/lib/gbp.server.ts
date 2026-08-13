@@ -13,7 +13,11 @@ export function gbpRedirectUri(origin: string): string {
   return `${origin}/api/public/gbp/callback`;
 }
 
-export function buildAuthUrl(opts: { clientId: string; redirectUri: string; state: string }): string {
+export function buildAuthUrl(opts: {
+  clientId: string;
+  redirectUri: string;
+  state: string;
+}): string {
   const params = new URLSearchParams({
     client_id: opts.clientId,
     redirect_uri: opts.redirectUri,
@@ -139,12 +143,16 @@ export async function getValidAccessToken(connectionId: string): Promise<string>
 }
 
 /** List Google Business Profile accounts the connected user manages. */
-export async function listGbpAccounts(accessToken: string): Promise<Array<{ name: string; accountName?: string; type?: string }>> {
+export async function listGbpAccounts(
+  accessToken: string,
+): Promise<Array<{ name: string; accountName?: string; type?: string }>> {
   const res = await fetch("https://mybusinessaccountmanagement.googleapis.com/v1/accounts", {
     headers: { authorization: `Bearer ${accessToken}` },
   });
   if (!res.ok) throw new Error(`GBP accounts ${res.status}: ${await res.text()}`);
-  const j = (await res.json()) as { accounts?: Array<{ name: string; accountName?: string; type?: string }> };
+  const j = (await res.json()) as {
+    accounts?: Array<{ name: string; accountName?: string; type?: string }>;
+  };
   return j.accounts ?? [];
 }
 
@@ -153,12 +161,16 @@ export async function listGbpLocationsForAccount(
   accessToken: string,
   accountName: string,
 ): Promise<Array<{ name: string; title?: string; storefrontAddress?: unknown }>> {
-  const url = new URL(`https://mybusinessbusinessinformation.googleapis.com/v1/${accountName}/locations`);
+  const url = new URL(
+    `https://mybusinessbusinessinformation.googleapis.com/v1/${accountName}/locations`,
+  );
   url.searchParams.set("readMask", "name,title,storefrontAddress");
   url.searchParams.set("pageSize", "100");
   const res = await fetch(url.toString(), { headers: { authorization: `Bearer ${accessToken}` } });
   if (!res.ok) throw new Error(`GBP locations ${res.status}: ${await res.text()}`);
-  const j = (await res.json()) as { locations?: Array<{ name: string; title?: string; storefrontAddress?: unknown }> };
+  const j = (await res.json()) as {
+    locations?: Array<{ name: string; title?: string; storefrontAddress?: unknown }>;
+  };
   return j.locations ?? [];
 }
 

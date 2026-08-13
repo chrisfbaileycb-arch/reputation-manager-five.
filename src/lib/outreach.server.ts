@@ -45,9 +45,7 @@ export async function sendEmail(msg: OutboundEmail): Promise<SendResult> {
 /** Same-origin base URL for the /r/:token feedback landing. */
 export function publicBaseUrl(): string {
   return (
-    process.env.PUBLIC_APP_URL ??
-    process.env.VITE_PUBLIC_APP_URL ??
-    "https://app.expoproxy.com"
+    process.env.PUBLIC_APP_URL ?? process.env.VITE_PUBLIC_APP_URL ?? "https://app.expoproxy.com"
   );
 }
 

@@ -6,7 +6,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
 import { toast } from "sonner";
 import {
   startGbpConnect,
@@ -38,7 +44,9 @@ function ConnectionsPage() {
   const search = useSearch({ from: "/dashboard/connections" });
   const qc = useQueryClient();
   const [orgId, setOrgId] = useState<string | null>(null);
-  const [locations, setLocations] = useState<Array<{ id: string; name: string; gbp_location_id: string | null }>>([]);
+  const [locations, setLocations] = useState<
+    Array<{ id: string; name: string; gbp_location_id: string | null }>
+  >([]);
   const [activeConnection, setActiveConnection] = useState<string | null>(null);
 
   const start = useServerFn(startGbpConnect);
@@ -111,7 +119,12 @@ function ConnectionsPage() {
   });
 
   const linkMut = useMutation({
-    mutationFn: (vars: { location_id: string; account_id: string; gbp_location_id: string; connection_id: string }) =>
+    mutationFn: (vars: {
+      location_id: string;
+      account_id: string;
+      gbp_location_id: string;
+      connection_id: string;
+    }) =>
       link({
         data: {
           location_id: vars.location_id,
@@ -148,7 +161,8 @@ function ConnectionsPage() {
       <header className="space-y-1">
         <h1 className="font-display text-3xl">Connections</h1>
         <p className="text-muted-foreground">
-          Link your Google Business Profile so we can post replies and pull new reviews automatically.
+          Link your Google Business Profile so we can post replies and pull new reviews
+          automatically.
         </p>
       </header>
 
@@ -187,7 +201,9 @@ function ConnectionsPage() {
                   <div>
                     <div className="text-sm font-medium">{c.google_email}</div>
                     <div className="text-xs text-muted-foreground">
-                      <Badge variant="outline" className="mr-2">{c.status}</Badge>
+                      <Badge variant="outline" className="mr-2">
+                        {c.status}
+                      </Badge>
                       {c.last_error ? `Error: ${c.last_error}` : `Connected`}
                     </div>
                   </div>
@@ -229,9 +245,7 @@ function ConnectionsPage() {
           {availableQ.isLoading ? (
             <p className="text-sm text-muted-foreground">Fetching Google locations…</p>
           ) : availableQ.error ? (
-            <p className="text-sm text-destructive">
-              {(availableQ.error as Error).message}
-            </p>
+            <p className="text-sm text-destructive">{(availableQ.error as Error).message}</p>
           ) : locations.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No locations in your org yet. Add one before linking.
@@ -286,15 +300,25 @@ function ConnectionsPage() {
           <ExternalLink className="w-3.5 h-3.5" /> Setup checklist
         </h3>
         <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
-          <li>Google Cloud → enable <strong>My Business Account Management API</strong> + <strong>Business Information API</strong>.</li>
-          <li>OAuth consent screen → external → scope <code className="text-xs">business.manage</code>.</li>
+          <li>
+            Google Cloud → enable <strong>My Business Account Management API</strong> +{" "}
+            <strong>Business Information API</strong>.
+          </li>
+          <li>
+            OAuth consent screen → external → scope <code className="text-xs">business.manage</code>
+            .
+          </li>
           <li>
             Authorized redirect URI:{" "}
             <code className="text-xs break-all">
-              {typeof window !== "undefined" ? `${window.location.origin}/api/public/gbp/callback` : ""}
+              {typeof window !== "undefined"
+                ? `${window.location.origin}/api/public/gbp/callback`
+                : ""}
             </code>
           </li>
-          <li>Save <code>GBP_CLIENT_ID</code> and <code>GBP_CLIENT_SECRET</code> in project secrets.</li>
+          <li>
+            Save <code>GBP_CLIENT_ID</code> and <code>GBP_CLIENT_SECRET</code> in project secrets.
+          </li>
         </ol>
       </Card>
     </div>

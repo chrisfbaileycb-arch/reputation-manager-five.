@@ -28,7 +28,9 @@ function FeedbackPage() {
   const trackClick = useServerFn(markPublicLinkClicked);
 
   const [stage, setStage] = useState<Stage>("loading");
-  const [ctx, setCtx] = useState<{ location_name: string; contact_first_name: string } | null>(null);
+  const [ctx, setCtx] = useState<{ location_name: string; contact_first_name: string } | null>(
+    null,
+  );
   const [rating, setRating] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [comment, setComment] = useState("");
@@ -89,7 +91,9 @@ function FeedbackPage() {
               <h1 className="text-2xl sm:text-3xl font-serif">
                 {ctx.contact_first_name ? `Hi ${ctx.contact_first_name} — ` : ""}how did we do?
               </h1>
-              <p className="text-[#6b7a70]">Your feedback goes straight to the team at {ctx.location_name}.</p>
+              <p className="text-[#6b7a70]">
+                Your feedback goes straight to the team at {ctx.location_name}.
+              </p>
             </div>
 
             <div
@@ -156,8 +160,8 @@ function FeedbackPage() {
             <Heart className="w-10 h-10 mx-auto text-[#3f5c48]" />
             <h1 className="text-2xl font-serif">Thank you — we hear you.</h1>
             <p className="text-[#4a5951]">
-              A manager at {ctx?.location_name} will personally review this first thing tomorrow morning and
-              reach out to make it right.
+              A manager at {ctx?.location_name} will personally review this first thing tomorrow
+              morning and reach out to make it right.
             </p>
             <p className="text-sm text-[#6b7a70]">You can close this window.</p>
           </div>
@@ -166,21 +170,35 @@ function FeedbackPage() {
         {stage === "elevation" && (
           <div className="text-center space-y-5">
             <CheckCircle2 className="w-10 h-10 mx-auto text-[#3f5c48]" />
-            <h1 className="text-2xl font-serif">Thank you!</h1>
+            <h1 className="text-2xl font-serif">Thank you so much!</h1>
             <p className="text-[#4a5951]">
-              We&apos;re thrilled you had a great experience at {ctx?.location_name}. Reviews from customers
-              like you help our small team more than you know.
+              Thank you for your input, it means a lot to our team at {ctx?.location_name}.
             </p>
 
-            {reviewUrl ? (
-              <div className="space-y-3">
-                <div className="text-left bg-[#f5efdf] rounded-lg p-4 text-sm text-[#4a5951]">
-                  <p className="font-medium mb-2">Would you share it publicly on Google? Two quick steps:</p>
-                  <ol className="list-decimal list-inside space-y-1">
-                    <li>Tap the button below</li>
-                    <li>Pick 5 stars and paste what you told us</li>
-                  </ol>
+            <div className="space-y-4 pt-2">
+              <div className="text-left bg-[#f5efdf] rounded-xl p-4.5 border border-[#e2d8bd] space-y-3">
+                <p className="font-semibold text-[#2c3d31] text-sm">
+                  Please review us because reviews help small businesses like ours grow!
+                </p>
+                <p className="text-xs text-[#526357] leading-relaxed">
+                  As a token of our appreciation, here is a discount on your next visit:
+                </p>
+                <div className="bg-white rounded-lg p-3 border border-dashed border-[#3f5c48]/40 flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#3f5c48] block">
+                      Your Reward Token
+                    </span>
+                    <span className="font-mono text-base font-bold text-[#1f2d24]">
+                      10% Off Next Meal / Visit
+                    </span>
+                  </div>
+                  <span className="bg-[#3f5c48]/10 text-[#3f5c48] text-xs font-bold px-2.5 py-1 rounded font-mono">
+                    CODE: THANKYOU10
+                  </span>
                 </div>
+              </div>
+
+              {reviewUrl ? (
                 <a
                   href={reviewUrl}
                   target="_blank"
@@ -188,14 +206,16 @@ function FeedbackPage() {
                   onClick={() => {
                     trackClick({ data: { token } }).catch(() => {});
                   }}
-                  className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-[#3f5c48] text-white font-medium py-3 min-h-[48px]"
+                  className="inline-flex items-center justify-center gap-2 w-full rounded-lg bg-[#3f5c48] text-white font-medium py-3.5 min-h-[48px] shadow-sm hover:bg-[#324b3a] transition"
                 >
-                  Leave a Google review <ExternalLink className="w-4 h-4" />
+                  Leave a 5★ Google Review <ExternalLink className="w-4 h-4" />
                 </a>
-              </div>
-            ) : (
-              <p className="text-sm text-[#6b7a70]">Your feedback has been shared with the team.</p>
-            )}
+              ) : (
+                <p className="text-xs text-[#6b7a70]">
+                  Your discount voucher has been saved to your file!
+                </p>
+              )}
+            </div>
           </div>
         )}
 

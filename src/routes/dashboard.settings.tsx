@@ -8,16 +8,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Trash2, Plus, Mail, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/settings")({
   head: () => ({
-    meta: [
-      { title: "Settings — Expo Proxy Reputation" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Settings — Expo Proxy Reputation" }, { name: "robots", content: "noindex" }],
   }),
   component: SettingsPage,
 });
@@ -45,10 +48,22 @@ type Rule = {
 };
 
 const EVENT_TYPES: Array<{ value: string; label: string; defaults: Partial<Rule> }> = [
-  { value: "negative_review", label: "Negative review (1–3★)", defaults: { min_rating: 1, max_rating: 3 } },
-  { value: "policy_violation", label: "Policy violation flagged", defaults: { min_rating: null, max_rating: null } },
+  {
+    value: "negative_review",
+    label: "Negative review (1–3★)",
+    defaults: { min_rating: 1, max_rating: 3 },
+  },
+  {
+    value: "policy_violation",
+    label: "Policy violation flagged",
+    defaults: { min_rating: null, max_rating: null },
+  },
   { value: "any_review", label: "Any new review", defaults: { min_rating: 1, max_rating: 5 } },
-  { value: "draft_pending", label: "Draft needs approval", defaults: { min_rating: null, max_rating: null } },
+  {
+    value: "draft_pending",
+    label: "Draft needs approval",
+    defaults: { min_rating: null, max_rating: null },
+  },
 ];
 
 function SettingsPage() {
@@ -81,12 +96,17 @@ function SettingsPage() {
       }
       const [{ data: pol }, { data: rs }] = await Promise.all([
         supabase.from("response_policies").select("*").eq("organization_id", oid).maybeSingle(),
-        supabase.from("notification_rules").select("*").eq("organization_id", oid).order("created_at", { ascending: true }),
+        supabase
+          .from("notification_rules")
+          .select("*")
+          .eq("organization_id", oid)
+          .order("created_at", { ascending: true }),
       ]);
       setPolicy(
         pol ?? {
           organization_id: oid,
-          brand_voice: "Warm, professional, concise. Thank the reviewer by first name when given. Never argue.",
+          brand_voice:
+            "Warm, professional, concise. Thank the reviewer by first name when given. Never argue.",
           signature: null,
           auto_post_min_rating: 4,
           auto_post_delay_minutes: 15,
@@ -99,10 +119,19 @@ function SettingsPage() {
     })();
   }, []);
 
-  const negativeRules = useMemo(() => rules.filter((r) => r.event_type === "negative_review"), [rules]);
-  const violationRules = useMemo(() => rules.filter((r) => r.event_type === "policy_violation"), [rules]);
+  const negativeRules = useMemo(
+    () => rules.filter((r) => r.event_type === "negative_review"),
+    [rules],
+  );
+  const violationRules = useMemo(
+    () => rules.filter((r) => r.event_type === "policy_violation"),
+    [rules],
+  );
   const otherRules = useMemo(
-    () => rules.filter((r) => r.event_type !== "negative_review" && r.event_type !== "policy_violation"),
+    () =>
+      rules.filter(
+        (r) => r.event_type !== "negative_review" && r.event_type !== "policy_violation",
+      ),
     [rules],
   );
 
@@ -186,7 +215,8 @@ function SettingsPage() {
       <div className="p-10 max-w-2xl">
         <h1 className="font-display text-2xl mb-2">No organization found</h1>
         <p className="text-muted-foreground">
-          You're not a member of any organization yet. Create one from the overview to manage settings.
+          You're not a member of any organization yet. Create one from the overview to manage
+          settings.
         </p>
       </div>
     );
@@ -208,14 +238,16 @@ function SettingsPage() {
             <Mail className="h-5 w-5 text-primary" /> Alert recipients
           </CardTitle>
           <CardDescription>
-            Choose which email addresses get alerted when a low-star review comes in or a policy violation is flagged.
-            Alerts send through your verified sender domain.
+            Choose which email addresses get alerted when a low-star review comes in or a policy
+            violation is flagged. Alerts send through your verified sender domain.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid sm:grid-cols-[1fr_220px_auto] gap-2">
             <div>
-              <Label htmlFor="recip" className="text-xs">Email address</Label>
+              <Label htmlFor="recip" className="text-xs">
+                Email address
+              </Label>
               <Input
                 id="recip"
                 type="email"
@@ -227,10 +259,14 @@ function SettingsPage() {
             <div>
               <Label className="text-xs">Alert on</Label>
               <Select value={newEvent} onValueChange={setNewEvent}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {EVENT_TYPES.map((e) => (
-                    <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>
+                    <SelectItem key={e.value} value={e.value}>
+                      {e.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -274,14 +310,17 @@ function SettingsPage() {
           <CardHeader>
             <CardTitle>Reply policy & brand voice</CardTitle>
             <CardDescription>
-              Controls how AI drafts replies and when they auto-post. 3★ and below always require your approval.
+              Controls how AI drafts replies and when they auto-post. 3★ and below always require
+              your approval.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="flex items-center justify-between rounded-lg border border-border/60 p-3">
               <div>
                 <div className="font-medium">Auto-drafting enabled</div>
-                <div className="text-sm text-muted-foreground">When off, no drafts are generated for incoming reviews.</div>
+                <div className="text-sm text-muted-foreground">
+                  When off, no drafts are generated for incoming reviews.
+                </div>
               </div>
               <Switch
                 checked={policy.enabled}
@@ -316,7 +355,9 @@ function SettingsPage() {
                   value={String(policy.auto_post_min_rating)}
                   onValueChange={(v) => setPolicy({ ...policy, auto_post_min_rating: Number(v) })}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="4">4★ and above</SelectItem>
                     <SelectItem value="5">5★ only</SelectItem>
@@ -336,7 +377,10 @@ function SettingsPage() {
                   max={1440}
                   value={policy.auto_post_delay_minutes}
                   onChange={(e) =>
-                    setPolicy({ ...policy, auto_post_delay_minutes: Math.max(0, Number(e.target.value) || 0) })
+                    setPolicy({
+                      ...policy,
+                      auto_post_delay_minutes: Math.max(0, Number(e.target.value) || 0),
+                    })
                   }
                 />
                 <p className="text-xs text-muted-foreground mt-1">
@@ -375,7 +419,9 @@ function RuleSection({
     <div>
       <div className="text-sm font-medium mb-2">{title}</div>
       {rules.length === 0 ? (
-        empty ? <p className="text-sm text-muted-foreground">{empty}</p> : null
+        empty ? (
+          <p className="text-sm text-muted-foreground">{empty}</p>
+        ) : null
       ) : (
         <ul className="divide-y divide-border/60 rounded-lg border border-border/60">
           {rules.map((r) => (
@@ -383,14 +429,23 @@ function RuleSection({
               <div className="flex-1">
                 <div className="text-sm font-medium">{r.recipient}</div>
                 <div className="text-xs text-muted-foreground flex gap-2 mt-0.5">
-                  <Badge variant="secondary" className="text-[10px]">email</Badge>
+                  <Badge variant="secondary" className="text-[10px]">
+                    email
+                  </Badge>
                   {r.min_rating != null && r.max_rating != null && (
-                    <span>{r.min_rating}–{r.max_rating}★</span>
+                    <span>
+                      {r.min_rating}–{r.max_rating}★
+                    </span>
                   )}
                 </div>
               </div>
               <Switch checked={r.enabled} onCheckedChange={(v) => onToggle(r.id, v)} />
-              <Button variant="ghost" size="icon" onClick={() => onDelete(r.id)} aria-label="Delete rule">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => onDelete(r.id)}
+                aria-label="Delete rule"
+              >
                 <Trash2 className="h-4 w-4 text-muted-foreground" />
               </Button>
             </li>

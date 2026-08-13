@@ -4,7 +4,6 @@ import { z } from "zod";
 import { scanTosCompliance, type TosPlatform } from "./tos";
 import { deterministicDraft } from "./draftFallback";
 
-
 const GenerateInput = z.object({ review_id: z.string().uuid() });
 const ApproveInput = z.object({
   draft_id: z.string().uuid(),
@@ -31,17 +30,20 @@ Rules:
 Return ONLY the reply text, no quotes, no preamble.`;
   const usr = `Brand voice:\n${args.brandVoice}\n\nReview (${args.review.platform}, ${args.review.rating ?? "?"}★, by ${args.review.author_name ?? "Anonymous"}):\n"""${args.review.body}"""`;
 
-  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-    method: "POST",
-    headers: { "content-type": "application/json", Authorization: `Bearer ${args.apiKey}` },
-    body: JSON.stringify({
-      model: "gemini-3-flash-preview",
-      messages: [
-        { role: "system", content: sys },
-        { role: "user", content: usr },
-      ],
-    }),
-  });
+  const res = await fetch(
+    "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", Authorization: `Bearer ${args.apiKey}` },
+      body: JSON.stringify({
+        model: "gemini-3-flash-preview",
+        messages: [
+          { role: "system", content: sys },
+          { role: "user", content: usr },
+        ],
+      }),
+    },
+  );
   if (!res.ok) throw new Error(`Gemini API ${res.status}: ${await res.text().catch(() => "")}`);
   const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   let body = (j.choices?.[0]?.message?.content ?? "").trim();
@@ -125,14 +127,8 @@ export const generateDraftForReview = createServerFn({ method: "POST" })
     const rating = review.rating ?? 0;
     const autoEligible = enabled && tos.ok && !isYelp && rating >= autoMin;
 
-    const status = isYelp
-      ? "copy_for_yelp"
-      : autoEligible
-        ? "auto_approved"
-        : "pending_approval";
-    const scheduled = autoEligible
-      ? new Date(Date.now() + delay * 60_000).toISOString()
-      : null;
+    const status = isYelp ? "copy_for_yelp" : autoEligible ? "auto_approved" : "pending_approval";
+    const scheduled = autoEligible ? new Date(Date.now() + delay * 60_000).toISOString() : null;
 
     const { data: draft, error: dErr } = await supabase
       .from("response_drafts")
@@ -144,14 +140,12 @@ export const generateDraftForReview = createServerFn({ method: "POST" })
         status,
         scheduled_post_at: scheduled,
         model_used: modelUsed,
-
       })
       .select("id, status, scheduled_post_at")
       .single();
     if (dErr) throw new Error(dErr.message);
     return { ...draft, tos };
   });
-
 
 export const approveDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -167,7 +161,9 @@ export const approveDraft = createServerFn({ method: "POST" })
 
     const finalBody = data.edited_body ?? existing.draft_body;
     const platformForTos: TosPlatform =
-      existing.platform === "google" || existing.platform === "yelp" || existing.platform === "facebook"
+      existing.platform === "google" ||
+      existing.platform === "yelp" ||
+      existing.platform === "facebook"
         ? (existing.platform as TosPlatform)
         : "google";
     const tos = scanTosCompliance(finalBody, platformForTos);
@@ -186,7 +182,6 @@ export const approveDraft = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true, tos };
   });
-
 
 export const rejectDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -58,10 +58,7 @@ export const Route = createFileRoute("/api/public/gbp/callback")({
             redirectUri: gbpRedirectUri(origin),
           });
           if (!tokens.refresh_token) {
-            return bounce(
-              "error",
-              "no_refresh_token_revoke_and_retry",
-            );
+            return bounce("error", "no_refresh_token_revoke_and_retry");
           }
 
           const email = (await fetchGoogleEmail(tokens.access_token)) ?? "unknown@google";

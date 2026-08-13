@@ -88,9 +88,8 @@ export const listGbpAvailableLocations = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (!conn) throw new Error("Connection not found");
 
-    const { getValidAccessToken, listGbpAccounts, listGbpLocationsForAccount } = await import(
-      "./gbp.server"
-    );
+    const { getValidAccessToken, listGbpAccounts, listGbpLocationsForAccount } =
+      await import("./gbp.server");
     const accessToken = await getValidAccessToken(data.connection_id);
     const accounts = await listGbpAccounts(accessToken);
 
@@ -106,11 +105,21 @@ export const listGbpAvailableLocations = createServerFn({ method: "POST" })
         account_name: acct.accountName ?? acct.name,
         locations: locs.map((l) => {
           const addr = l.storefrontAddress as
-            | { addressLines?: string[]; locality?: string; administrativeArea?: string; postalCode?: string }
+            | {
+                addressLines?: string[];
+                locality?: string;
+                administrativeArea?: string;
+                postalCode?: string;
+              }
             | null
             | undefined;
           const formatted = addr
-            ? [addr.addressLines?.join(", "), addr.locality, addr.administrativeArea, addr.postalCode]
+            ? [
+                addr.addressLines?.join(", "),
+                addr.locality,
+                addr.administrativeArea,
+                addr.postalCode,
+              ]
                 .filter(Boolean)
                 .join(", ")
             : null;
@@ -120,7 +129,6 @@ export const listGbpAvailableLocations = createServerFn({ method: "POST" })
     }
     return results;
   });
-
 
 /** Attach a GBP location to one of our location rows. */
 export const linkLocationToGbp = createServerFn({ method: "POST" })
